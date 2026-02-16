@@ -19,6 +19,9 @@ public class Producto {
     private Long id;
     private String titulo;
     private double precio;
+    @ElementCollection
+    @CollectionTable(name = "producto_fotos", joinColumns = @JoinColumn(name = "producto_id"))
+    @Column(name = "foto")
     private Set<String>fotos;
     private LocalDateTime fechaPublicacion;
 
