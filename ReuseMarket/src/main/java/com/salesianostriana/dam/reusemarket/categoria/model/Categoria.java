@@ -18,6 +18,7 @@ public class Categoria {
     @GeneratedValue
     private UUID id;
 
+    @Column(unique = true)
     private String nombre;
     @Lob
     private String descripcion;
