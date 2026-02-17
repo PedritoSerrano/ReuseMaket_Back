@@ -19,7 +19,7 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<JwtUserResponse> register (@Valid @RequestBody RegisterRequest request){
-        return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(authService.resgister(request));
     }
 
     @PostMapping("/login")
