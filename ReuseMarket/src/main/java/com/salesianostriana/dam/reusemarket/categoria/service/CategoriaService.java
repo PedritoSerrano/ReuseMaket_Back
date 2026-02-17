@@ -26,22 +26,22 @@ public class CategoriaService {
         return categoriaRepository.save(crearCategoria);
     }
 
-    public void eliminarCategoria(UUID id){
+    public void eliminarCategoria(Long id){
         Categoria comprobarCategoria = categoriaRepository.findById(id)
                 .orElseThrow( () -> new EntityNotFoundException("No se ha encontrado la categoria con ese id: " + id));
         categoriaRepository.delete(comprobarCategoria);
     }
 
-    public Categoria buscarCategoria(UUID id){
+    public Categoria buscarCategoria(Long id){
         return categoriaRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado la categoría con el id: "+id));
     }
 
-    public Categoria editarCategoria(CategoriaRequestDto categoria, UUID id){
+    public Categoria editarCategoria(CategoriaRequestDto categoria, Long id){
         Categoria buscarCategoria = categoriaRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado la categoría con el id: "+ id));
 
-        if(categoriaRepository.existsByNombre(buscarCategoria.getNombre())){
+        if(categoriaRepository.existsByNombreAndIdNot(buscarCategoria.getNombre(), id)){
             throw new NombreExistenteError("No puedes introducir ese nombre por que ya lo tiene otra categoría");
         }
 

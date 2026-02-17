@@ -16,7 +16,7 @@ public class Categoria {
 
     @Id
     @GeneratedValue
-    private UUID id;
+    private Long id;
 
     @Column(unique = true)
     private String nombre;

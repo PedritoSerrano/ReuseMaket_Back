@@ -109,7 +109,7 @@ public class CategoriaController {
             ),
             @ApiResponse(responseCode = "404", description = "No se ha encontrado la categoría con ese ID")
     })
-    public ResponseEntity<Categoria> buscarCategoria(@PathVariable UUID id){
+    public ResponseEntity<Categoria> buscarCategoria(@PathVariable Long id){
         return ResponseEntity.ok(categoriaService.buscarCategoria(id));
     }
 
@@ -136,7 +136,7 @@ public class CategoriaController {
             @ApiResponse(responseCode = "400", description = "Datos de la categoría incorrectos"),
             @ApiResponse(responseCode = "404", description = "No se ha encontrado la categoría con ese ID")
     })
-    public ResponseEntity<Categoria> editarCategoria(@PathVariable UUID id, @Valid @RequestBody CategoriaRequestDto categoriaDto){
+    public ResponseEntity<?> editarCategoria(@PathVariable Long id, @Valid @RequestBody CategoriaRequestDto categoriaDto){
         return ResponseEntity.status(HttpStatus.OK).body(categoriaService.editarCategoria(categoriaDto,id));
     }
 
@@ -149,7 +149,7 @@ public class CategoriaController {
             ),
             @ApiResponse(responseCode = "404", description = "No se ha encontrado la categoría con ese ID")
     })
-    public ResponseEntity<Void> eliminarCategoria(@PathVariable UUID id){
+    public ResponseEntity<Void> eliminarCategoria(@PathVariable Long id){
         categoriaService.eliminarCategoria(id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
