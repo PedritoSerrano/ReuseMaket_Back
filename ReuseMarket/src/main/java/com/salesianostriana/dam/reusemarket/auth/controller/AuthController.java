@@ -1,6 +1,9 @@
 package com.salesianostriana.dam.reusemarket.auth.controller;
 
+import com.salesianostriana.dam.reusemarket.auth.dto.JwtUserResponse;
+import com.salesianostriana.dam.reusemarket.auth.dto.LoginRequest;
 import com.salesianostriana.dam.reusemarket.auth.dto.RegisterRequest;
+import com.salesianostriana.dam.reusemarket.auth.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

@@ -21,35 +21,34 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtProvider jwtProvider;
 
-    public JwtUserResponse resgister (RegisterRequest request) {
+    public JwtUserResponse register (RegisterRequest request) {
 
-        if (!request.getPassword().equals(request.getVerifyPassword()) {
+        if (!request.password().equals(request.verifyPassword())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Las contraseñas no coinciden");
         }
 
-        if (usuarioRepository.existsByUsername(request.getUsername())){
+        if (usuarioRepository.existsByUsername(request.username())){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El nombre de usuario ya existe");
         }
 
         Usuario user = new Usuario.builder()
-                .username(request.getUsername())
-                .password(passwordEncoder.encode(request.getPassword()))
-                .email(request.getEmail())
-                .nombre(request.getNombre())
-                .apellidos(request.getApellidos())
-                .avatar(request.getAvatar())
+                .username(request.username())
+                .password(passwordEncoder.encode(request.password()))
+                .email(request.email())
+                .nombre(request.nombre())
+                .apellidos(request.apellidos())
                 .rol(UserRole.USER)
                 .build();
 
         usuarioRepository.save(user);
 
-        return login(new LoginRequest(user.getUsername(), request.getPassword()));
+        return login(new LoginRequest(user.getUsername(), request.password()));
     }
 
     public JwtUserResponse login (LoginRequest request) {
 
         Authentication auth = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
+                new UsernamePasswordAuthenticationToken(request.username(), request.password())
         );
 
         Usuario user = (Usuario) auth.getPrincipal();

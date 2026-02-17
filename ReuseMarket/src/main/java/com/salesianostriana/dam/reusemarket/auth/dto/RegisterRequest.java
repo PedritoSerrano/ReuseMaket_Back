@@ -1,8 +1,15 @@
 package com.salesianostriana.dam.reusemarket.auth.dto;
 
+
+import com.salesianostriana.dam.reusemarket.validation.FieldsValueMatch;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+
+@FieldsValueMatch(
+        field = "password",
+        fieldMatch = "verifyPassword",
+        message = "Los valores de password y verifyPassword no coinciden")
 
 public record RegisterRequest(
         @NotBlank(message = "El nombre de usuario es obligatorio")
@@ -12,15 +19,16 @@ public record RegisterRequest(
         @Size(min = 8, message = "La contraseña debe tener al menos 8 caracteres")
         String password,
 
-        @NotBlank(message = "El email es obligatorio")
         @NotBlank(message = "Debes confirmar la contraseña")
         String verifyPassword,
 
+        @NotBlank(message = "El email es obligatorio")
         @Email(message = "El formato del email no es válido")
         String email,
 
+        @NotBlank(message = "El nombre es obligatorio")
         String nombre,
-        String apellidos,
-        String avatar
+        @NotBlank(message = "Los apellidos son obligatorios")
+        String apellidos
 ) {
 }
