@@ -2,6 +2,7 @@ package com.salesianostriana.dam.reusemarket.categoria.service;
 
 import com.salesianostriana.dam.reusemarket.categoria.dto.CategoriaRequestDto;
 import com.salesianostriana.dam.reusemarket.categoria.dto.CategoriaResponseDto;
+import com.salesianostriana.dam.reusemarket.categoria.error.NombreExistenteError;
 import com.salesianostriana.dam.reusemarket.categoria.model.Categoria;
 import com.salesianostriana.dam.reusemarket.categoria.repository.CategoriaRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -18,6 +19,9 @@ public class CategoriaService {
     private final CategoriaRepository categoriaRepository;
 
     public Categoria crearCategoria(CategoriaRequestDto categoria){
+        if(categoriaRepository.existsByNombre(categoria.nombre())){
+            throw new NombreExistenteError("No puedes introducir ese nombre por que ya lo tiene otra categoría");
+        }
         Categoria crearCategoria = CategoriaRequestDto.toEntity(categoria);
         return categoriaRepository.save(crearCategoria);
     }
@@ -30,12 +34,16 @@ public class CategoriaService {
 
     public Categoria buscarCategoria(UUID id){
         return categoriaRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado la categoria con el id: "+id));
+                .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado la categoría con el id: "+id));
     }
 
     public Categoria editarCategoria(CategoriaRequestDto categoria, UUID id){
         Categoria buscarCategoria = categoriaRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado la entidad con el id: "+ id));
+                .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado la categoría con el id: "+ id));
+
+        if(categoriaRepository.existsByNombre(buscarCategoria.getNombre())){
+            throw new NombreExistenteError("No puedes introducir ese nombre por que ya lo tiene otra categoría");
+        }
 
         buscarCategoria.setNombre(categoria.nombre());
         buscarCategoria.setDescripcion(categoria.descripcion());
@@ -45,7 +53,7 @@ public class CategoriaService {
     public List<CategoriaResponseDto> listarCategoria(){
         List<Categoria> categorias = categoriaRepository.findAll();
         if (categorias.isEmpty()){
-            throw new EntityNotFoundException("No se ha encontrado ninguna categorias");
+            throw new EntityNotFoundException("No se ha encontrado ninguna categorías");
         }
         return categorias.stream()
                 .map(CategoriaResponseDto::of)
