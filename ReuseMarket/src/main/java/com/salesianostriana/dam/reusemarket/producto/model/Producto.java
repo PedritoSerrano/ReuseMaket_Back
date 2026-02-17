@@ -1,7 +1,9 @@
 package com.salesianostriana.dam.reusemarket.producto.model;
 
+import com.salesianostriana.dam.reusemarket.categoria.model.Categoria;
 import com.salesianostriana.dam.reusemarket.producto.model.enums.Condicion;
 import com.salesianostriana.dam.reusemarket.producto.model.enums.EstadoAnuncio;
+import com.salesianostriana.dam.reusemarket.usuario.model.Usuario;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -32,7 +34,7 @@ public class Producto {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id")
-    private  Usuario usuario;
+    private Usuario usuario;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "categoria_id")

@@ -1,5 +1,7 @@
 package com.salesianostriana.dam.reusemarket.mensaje.model;
 
+import com.salesianostriana.dam.reusemarket.producto.model.Producto;
+import com.salesianostriana.dam.reusemarket.usuario.model.Usuario;
 import jakarta.persistence.*;
 import lombok.*;
 

@@ -1,9 +1,10 @@
 package com.salesianostriana.dam.reusemarket.categoria.model;
 
+import com.salesianostriana.dam.reusemarket.producto.model.Producto;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.util.UUID;
+import java.util.List;
 
 @NoArgsConstructor
 @AllArgsConstructor

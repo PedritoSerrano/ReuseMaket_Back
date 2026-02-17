@@ -1,8 +1,13 @@
 package com.salesianostriana.dam.reusemarket.security;
 
+import com.salesianostriana.dam.reusemarket.security.jwt.JwtAuthenticationFilter;
+import com.salesianostriana.dam.reusemarket.usuario.model.Usuario;
+import com.salesianostriana.dam.reusemarket.usuario.model.UsuarioRole;
+import com.salesianostriana.dam.reusemarket.usuario.repository.UsuarioRepository;
 import com.sun.tools.jconsole.JConsoleContext;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -20,7 +25,10 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 @Configuration
 @EnableMethodSecurity
@@ -29,12 +37,12 @@ import java.util.List;
 public class SecurityConfig {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
-    private final  JwtAuthenticationFilter authenticationFilter;
-    private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
-    private final JwtAccessDeniedHandler jwtAccessDeniedHandler;
+    private final JwtAuthenticationFilter authenticationFilter;
+    //private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
+    //private final JwtAccessDeniedHandler jwtAccessDeniedHandler;
 
     @Bean
-    SecurityFilterChain securityFilterChain (HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .httpBasic(basic -> basic.disable())
                 .sessionManagement(session ->
@@ -53,12 +61,12 @@ public class SecurityConfig {
                     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
                     source.registerCorsConfiguration("/**", configuration);
                     corfConf.configurationSource(source);
-                })
-                .exceptionHandling(excepz ->
+                });
+                /*.exceptionHandling(excepz ->
                         excepz
                                 .authenticationEntryPoint(jwtAuthenticationEntryPoint)
                                 .accessDeniedHandler(jwtAccessDeniedHandler)
-                );
+                );*/
         http.authorizeHttpRequests(
                 auth -> auth
                         .requestMatchers("/error").permitAll()
@@ -82,34 +90,34 @@ public class SecurityConfig {
 
     }
     @Bean
-    public AuthenticationManager authenticationManager (AuthenticationConfiguration configuration) throws Exception {
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
         return configuration.getAuthenticationManager();
     }
 
-    @PostConstruct
-    void init() {
-        if (usuarioRepository.count() == 0) {
-            usuarioRepository.save(Usuario.builder()
-                    .nombre("Admin Principal")
-                    .email("admin@reusemarket.com")
-                    .password(passwordEncoder.encode("admin123"))
-                    .activo(true)
-                    .rol(UserRole.ADMIN) // Asegúrate de añadir el enum de roles a tu entidad Usuario
-                    .build());
-
-            usuarioRepository.save(Usuario.builder()
-                    .nombre("Pedro PM")
-                    .email("pedro@user.com")
-                    .password(passwordEncoder.encode("user123"))
-                    .activo(true)
-                    .rol(UserRole.USER)
-                    .build());
-        }
-    }
-
-
-
-    }
+//    @PostConstruct
+//    void init() {
+//        if (usuarioRepository.count() == 0) {
+//            usuarioRepository.save(Usuario.builder()
+//                    .nombre("Admin Principal")
+//                    .email("admin@reusemarket.com")
+//                    .password(passwordEncoder.encode("admin123"))
+//                    .activo(true)
+//                            .fechaRegistro(LocalDate.now())
+//                    .roles(Set.of(UsuarioRole.ADMIN))
+//                    .build());
+//
+//            usuarioRepository.save(Usuario.builder()
+//                    .nombre("Pedro PM")
+//                    .email("pedro@user.com")
+//                    .password(passwordEncoder.encode("user123"))
+//                    .activo(true)
+//                            .fechaRegistro(LocalDate.now())
+//                    .roles(Set.of(UsuarioRole.USER))
+//                    .build());
+//        }
+//    }
 
 
 }
+
+

@@ -1,5 +1,6 @@
-package com.salesianostriana.dam.reusemarket.auth.jwt;
+package com.salesianostriana.dam.reusemarket.security.jwt;
 
+import com.salesianostriana.dam.reusemarket.usuario.repository.UsuarioRepository;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -24,7 +25,7 @@ import java.util.UUID;
 public class JwtAuthenticationFilter extends OncePerRequestFilter{
 
     private final JwtAccessTokenService jwtService;
-    private final UserRepository userRepository;
+    private final UsuarioRepository userRepository;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
@@ -32,8 +33,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
         String token = getJwtAccessTokenFromRequest(request);
 
         try {
-            if (StringUtils.hasText(token) && jwtService.validateAccesToken(token)) {
-                String userId = jwtService.getUserIdFromAccesToken(token);
+            if (StringUtils.hasText(token) && jwtService.validateAccessToken(token)) {
+                String userId = jwtService.getUserIdFromAccessToken(token);
 
                 userRepository.findById(UUID.fromString(userId)).ifPresentOrElse(user -> {
                     UsernamePasswordAuthenticationToken
@@ -47,7 +48,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
                             new WebAuthenticationDetails(request)
                     );
 
-                    log.info("Usuario autenticado correctamente: " + userId);
                     SecurityContextHolder.getContext().setAuthentication(authenticationToken);
 
                 }, () -> {;
