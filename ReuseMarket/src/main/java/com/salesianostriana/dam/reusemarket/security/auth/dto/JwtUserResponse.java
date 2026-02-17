@@ -1,4 +1,4 @@
-package com.salesianostriana.dam.reusemarket.auth.dto;
+package com.salesianostriana.dam.reusemarket.security.auth.dto;
 
 import lombok.Builder;
 

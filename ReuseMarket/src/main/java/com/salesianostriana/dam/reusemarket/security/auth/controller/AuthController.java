@@ -1,9 +1,9 @@
-package com.salesianostriana.dam.reusemarket.auth.controller;
+package com.salesianostriana.dam.reusemarket.security.auth.controller;
 
-import com.salesianostriana.dam.reusemarket.auth.dto.JwtUserResponse;
-import com.salesianostriana.dam.reusemarket.auth.dto.LoginRequest;
-import com.salesianostriana.dam.reusemarket.auth.dto.RegisterRequest;
-import com.salesianostriana.dam.reusemarket.auth.service.AuthService;
+import com.salesianostriana.dam.reusemarket.security.auth.dto.JwtUserResponse;
+import com.salesianostriana.dam.reusemarket.security.auth.dto.LoginRequest;
+import com.salesianostriana.dam.reusemarket.security.auth.dto.RegisterRequest;
+import com.salesianostriana.dam.reusemarket.security.auth.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -22,7 +22,7 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<JwtUserResponse> register (@Valid @RequestBody RegisterRequest request){
-        return ResponseEntity.status(HttpStatus.CREATED).body(authService.resgister(request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
     }
 
     @PostMapping("/login")
