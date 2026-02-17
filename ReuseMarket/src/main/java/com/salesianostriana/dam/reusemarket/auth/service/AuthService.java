@@ -23,10 +23,6 @@ public class AuthService {
 
     public JwtUserResponse register (RegisterRequest request) {
 
-        if (!request.password().equals(request.verifyPassword())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Las contraseñas no coinciden");
-        }
-
         if (usuarioRepository.existsByUsername(request.username())){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El nombre de usuario ya existe");
         }
