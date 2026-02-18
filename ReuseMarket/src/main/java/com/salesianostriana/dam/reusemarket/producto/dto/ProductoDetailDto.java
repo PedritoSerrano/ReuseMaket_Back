@@ -37,12 +37,12 @@ public record ProductoDetailDto(
                 producto.getFechaPublicacion(),
                 producto.getCondicion(),
                 producto.getEstadoAnuncio(),
-                new UsuarioSimple(
+                producto.getUsuario() != null ? new UsuarioSimple(
                         producto.getUsuario().getNombre(),
-                        producto.getUsuario().getFechaRegistro()),
-                new CategoriaSimple(
+                        producto.getUsuario().getFechaRegistro()) : null,
+                producto.getCategoria() != null ? new CategoriaSimple(
                         producto.getCategoria().getNombre()
-                )
+                ) : null
         );
     }
 }
