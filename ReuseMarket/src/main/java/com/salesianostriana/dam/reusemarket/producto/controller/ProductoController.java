@@ -1,13 +1,13 @@
-package com.salesianostriana.dam.reusemarket.producto.controller;
+ package com.salesianostriana.dam.reusemarket.producto.controller;
 
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoDetailDto;
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoFiltroDto;
-import com.salesianostriana.dam.reusemarket.producto.dto.ProductoResponseDto;
 import com.salesianostriana.dam.reusemarket.producto.model.enums.Condicion;
 import com.salesianostriana.dam.reusemarket.producto.model.enums.EstadoAnuncio;
 import com.salesianostriana.dam.reusemarket.producto.service.ProductoService;
-import com.salesianostriana.dam.reusemarket.usuario.model.Usuario;
 import io.swagger.v3.oas.annotations.Operation;
+import com.salesianostriana.dam.reusemarket.usuario.model.Usuario;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -186,7 +186,7 @@ public class ProductoController {
             )
     })
     public ResponseEntity<Page<ProductoDetailDto>> filtarProducto(
-            @PageableDefault(size = 10, page = 0, direction = Sort.Direction.ASC) Pageable pageable,
+            @PageableDefault(size = 10, page = 0, direction = Sort.Direction.ASC, sort = "precio") Pageable pageable,
             @RequestParam(required = false) Long idCategoria,
             @RequestParam(required = false) Condicion condicion,
             @RequestParam(required = false) EstadoAnuncio estadoAnuncio,
@@ -200,7 +200,7 @@ public class ProductoController {
 
     @GetMapping
     @Operation(summary = "Devuelve todos los productos disponibles",
-            description = "Lista todos los productos del marketplace con paginación. No aplica ningún filtro.")
+               description = "Lista todos los productos del marketplace con paginación. No aplica ningún filtro.")
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
@@ -271,7 +271,7 @@ public class ProductoController {
             )
     })
     public ResponseEntity<Page<ProductoDetailDto>> listarProductos(
-            @PageableDefault (size = 10,page = 0,direction = Sort.Direction.ASC) Pageable pageable){
+            @PageableDefault (size = 10,page = 0,direction = Sort.Direction.ASC, sort = "fechaPublicacion") Pageable pageable){
         return ResponseEntity.ok(productoService.findAll(pageable));
     }
 }

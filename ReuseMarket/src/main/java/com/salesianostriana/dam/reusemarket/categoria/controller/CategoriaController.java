@@ -82,8 +82,8 @@ public class CategoriaController {
             ),
             @ApiResponse(responseCode = "400", description = "Datos de la categoría incorrectos")
     })
-    public ResponseEntity<Categoria> crearCategoria(@Valid @RequestBody CategoriaRequestDto nuevaCategoria){
-        return ResponseEntity.status(HttpStatus.CREATED).body(categoriaService.crearCategoria(nuevaCategoria));
+    public ResponseEntity<CategoriaResponseDto> crearCategoria(@Valid @RequestBody CategoriaRequestDto nuevaCategoria){
+        return ResponseEntity.status(HttpStatus.CREATED).body(CategoriaResponseDto.of(categoriaService.crearCategoria(nuevaCategoria)));
     }
 
     @GetMapping("/{id}")
@@ -108,8 +108,8 @@ public class CategoriaController {
             ),
             @ApiResponse(responseCode = "404", description = "No se ha encontrado la categoría con ese ID")
     })
-    public ResponseEntity<Categoria> buscarCategoria(@PathVariable Long id){
-        return ResponseEntity.ok(categoriaService.buscarCategoria(id));
+    public ResponseEntity<CategoriaResponseDto> buscarCategoria(@PathVariable Long id){
+        return ResponseEntity.ok(CategoriaResponseDto.of(categoriaService.buscarCategoria(id)));
     }
 
     @PutMapping("/{id}")
@@ -135,8 +135,8 @@ public class CategoriaController {
             @ApiResponse(responseCode = "400", description = "Datos de la categoría incorrectos"),
             @ApiResponse(responseCode = "404", description = "No se ha encontrado la categoría con ese ID")
     })
-    public ResponseEntity<?> editarCategoria(@PathVariable Long id, @Valid @RequestBody CategoriaRequestDto categoriaDto){
-        return ResponseEntity.status(HttpStatus.OK).body(categoriaService.editarCategoria(categoriaDto,id));
+    public ResponseEntity<CategoriaResponseDto> editarCategoria(@PathVariable Long id, @Valid @RequestBody CategoriaRequestDto categoriaDto){
+        return ResponseEntity.status(HttpStatus.OK).body(CategoriaResponseDto.of(categoriaService.editarCategoria(categoriaDto,id)));
     }
 
     @DeleteMapping("/{id}")
