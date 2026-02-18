@@ -20,6 +20,7 @@ public class Producto {
     @Id @GeneratedValue (strategy = GenerationType.IDENTITY)
     private Long id;
     private String titulo;
+    private String descripcion;
     private double precio;
     @ElementCollection
     @CollectionTable(name = "producto_fotos", joinColumns = @JoinColumn(name = "producto_id"))
