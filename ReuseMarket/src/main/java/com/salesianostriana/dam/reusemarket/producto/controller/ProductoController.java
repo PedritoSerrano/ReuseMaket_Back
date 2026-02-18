@@ -1,6 +1,9 @@
 package com.salesianostriana.dam.reusemarket.producto.controller;
 
+import com.salesianostriana.dam.reusemarket.producto.dto.ProductoDetailDto;
+import com.salesianostriana.dam.reusemarket.producto.dto.ProductoFiltroDto;
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoResponseDto;
+import com.salesianostriana.dam.reusemarket.producto.model.enums.Condicion;
 import com.salesianostriana.dam.reusemarket.producto.model.enums.EstadoAnuncio;
 import com.salesianostriana.dam.reusemarket.producto.service.ProductoService;
 import com.salesianostriana.dam.reusemarket.usuario.model.Usuario;
@@ -10,14 +13,24 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
-@RequiredArgsConstructor
+@Tag(name = "Producto", description = "Controller de los productos del marketplace")
 @RestController
 @RequestMapping("/api/v1/productos")
+@RequiredArgsConstructor
 public class ProductoController {
     private final ProductoService productoService;
 
@@ -100,4 +113,165 @@ public class ProductoController {
     }
 
 
+    @GetMapping
+    @Operation(summary = "Filtra productos por múltiples criterios",
+            description = "Permite filtrar productos por categoría, condición, estado del anuncio y rango de precios. Todos los filtros son opcionales y se pueden combinar.")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Lista de productos filtrados obtenida correctamente",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = Page.class),
+                            examples = @ExampleObject(
+                                    value = """
+                                            {
+                                                "content": [
+                                                    {
+                                                        "titulo": "iPhone 13 Pro",
+                                                        "precio": 850.00,
+                                                        "fotos": ["https://ejemplo.com/foto1.jpg", "https://ejemplo.com/foto2.jpg"],
+                                                        "fechaPublicacion": "2026-02-15T10:30:00",
+                                                        "condicion": "COMO_NUEVO",
+                                                        "estadoAnuncio": "ACTIVO",
+                                                        "usuario": {
+                                                            "nombre": "Juan Pérez",
+                                                            "fechaRegistro": "2025-01-10"
+                                                        },
+                                                        "categoria": {
+                                                            "nombre": "Electrónica"
+                                                        }
+                                                    },
+                                                    {
+                                                        "titulo": "Samsung Galaxy S21",
+                                                        "precio": 650.00,
+                                                        "fotos": ["https://ejemplo.com/foto3.jpg"],
+                                                        "fechaPublicacion": "2026-02-14T15:20:00",
+                                                        "condicion": "BUEN_ESTADO",
+                                                        "estadoAnuncio": "ACTIVO",
+                                                        "usuario": {
+                                                            "nombre": "María García",
+                                                            "fechaRegistro": "2025-02-05"
+                                                        },
+                                                        "categoria": {
+                                                            "nombre": "Electrónica"
+                                                        }
+                                                    }
+                                                ],
+                                                "pageable": {
+                                                    "pageNumber": 0,
+                                                    "pageSize": 10,
+                                                    "sort": {
+                                                        "sorted": true,
+                                                        "unsorted": false,
+                                                        "empty": false
+                                                    }
+                                                },
+                                                "totalElements": 2,
+                                                "totalPages": 1,
+                                                "last": true,
+                                                "first": true,
+                                                "numberOfElements": 2,
+                                                "size": 10,
+                                                "number": 0,
+                                                "empty": false
+                                            }
+                                            """
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No se han encontrado productos que cumplan con los criterios de filtrado"
+            )
+    })
+    public ResponseEntity<Page<ProductoDetailDto>> filtarProducto(
+            @PageableDefault(size = 10, page = 0, direction = Sort.Direction.ASC) Pageable pageable,
+            @RequestParam(required = false) Long idCategoria,
+            @RequestParam(required = false) Condicion condicion,
+            @RequestParam(required = false) EstadoAnuncio estadoAnuncio,
+            @RequestParam(required = false) Double precioMin,
+            @RequestParam(required = false) Double precioMax){
+        ProductoFiltroDto filtro = new ProductoFiltroDto(condicion, estadoAnuncio, precioMin, precioMax, idCategoria);
+        Page<ProductoDetailDto> resultado = productoService.filtrar(pageable, filtro)
+                .map(ProductoDetailDto::of);
+        return ResponseEntity.ok(resultado);
+    }
+
+    @GetMapping
+    @Operation(summary = "Devuelve todos los productos disponibles",
+            description = "Lista todos los productos del marketplace con paginación. No aplica ningún filtro.")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Lista de productos obtenida correctamente",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = Page.class),
+                            examples = @ExampleObject(
+                                    value = """
+                                            {
+                                                "content": [
+                                                    {
+                                                        "titulo": "MacBook Pro 2021",
+                                                        "precio": 1200.00,
+                                                        "fotos": ["https://ejemplo.com/macbook1.jpg", "https://ejemplo.com/macbook2.jpg"],
+                                                        "fechaPublicacion": "2026-02-17T09:00:00",
+                                                        "condicion": "NUEVO",
+                                                        "estadoAnuncio": "ACTIVO",
+                                                        "usuario": {
+                                                            "nombre": "Carlos López",
+                                                            "fechaRegistro": "2024-11-20"
+                                                        },
+                                                        "categoria": {
+                                                            "nombre": "Informática"
+                                                        }
+                                                    },
+                                                    {
+                                                        "titulo": "Bicicleta de montaña",
+                                                        "precio": 350.00,
+                                                        "fotos": ["https://ejemplo.com/bici1.jpg"],
+                                                        "fechaPublicacion": "2026-02-16T14:30:00",
+                                                        "condicion": "BUEN_ESTADO",
+                                                        "estadoAnuncio": "ACTIVO",
+                                                        "usuario": {
+                                                            "nombre": "Ana Martínez",
+                                                            "fechaRegistro": "2025-03-15"
+                                                        },
+                                                        "categoria": {
+                                                            "nombre": "Deportes"
+                                                        }
+                                                    }
+                                                ],
+                                                "pageable": {
+                                                    "pageNumber": 0,
+                                                    "pageSize": 10,
+                                                    "sort": {
+                                                        "sorted": true,
+                                                        "unsorted": false,
+                                                        "empty": false
+                                                    }
+                                                },
+                                                "totalElements": 2,
+                                                "totalPages": 1,
+                                                "last": true,
+                                                "first": true,
+                                                "numberOfElements": 2,
+                                                "size": 10,
+                                                "number": 0,
+                                                "empty": false
+                                            }
+                                            """
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No se han encontrado productos para listar"
+            )
+    })
+    public ResponseEntity<Page<ProductoDetailDto>> listarProductos(
+            @PageableDefault (size = 10,page = 0,direction = Sort.Direction.ASC) Pageable pageable){
+        return ResponseEntity.ok(productoService.findAll(pageable));
+    }
 }
