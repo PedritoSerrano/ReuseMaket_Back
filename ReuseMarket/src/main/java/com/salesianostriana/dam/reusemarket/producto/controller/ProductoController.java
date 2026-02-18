@@ -32,7 +32,7 @@ public class ProductoController {
 
     private final ProductoService productoService;
 
-    @GetMapping
+    @GetMapping("/filtros")
     @Operation(summary = "Filtra productos por múltiples criterios",
                description = "Permite filtrar productos por categoría, condición, estado del anuncio y rango de precios. Todos los filtros son opcionales y se pueden combinar.")
     @ApiResponses({
@@ -105,7 +105,7 @@ public class ProductoController {
             )
     })
     public ResponseEntity<Page<ProductoDetailDto>> filtarProducto(
-            @PageableDefault(size = 10, page = 0, direction = Sort.Direction.ASC) Pageable pageable,
+            @PageableDefault(size = 10, page = 0, direction = Sort.Direction.ASC, sort = "precio") Pageable pageable,
             @RequestParam(required = false) Long idCategoria,
             @RequestParam(required = false) Condicion condicion,
             @RequestParam(required = false) EstadoAnuncio estadoAnuncio,
@@ -190,7 +190,7 @@ public class ProductoController {
             )
     })
     public ResponseEntity<Page<ProductoDetailDto>> listarProductos(
-            @PageableDefault (size = 10,page = 0,direction = Sort.Direction.ASC) Pageable pageable){
+            @PageableDefault (size = 10,page = 0,direction = Sort.Direction.ASC, sort = "fechaPublicacion") Pageable pageable){
         return ResponseEntity.ok(productoService.findAll(pageable));
     }
 }
