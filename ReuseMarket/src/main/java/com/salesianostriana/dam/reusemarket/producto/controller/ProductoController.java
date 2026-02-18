@@ -103,7 +103,7 @@ public class ProductoController {
     })
     @PatchMapping ("/{id}/estado")
     public ResponseEntity<ProductoResponseDto>cambiarEstado (
-            @PathVariable Long productoId,
+            @PathVariable("id") Long productoId,
             @RequestParam EstadoAnuncio estadoAnuncio,
             @AuthenticationPrincipal Usuario usuarioLogueado
             ){
