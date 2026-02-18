@@ -16,6 +16,7 @@ public class CustomUsuarioService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         return usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("%s".formatted(username)));
+                .orElseThrow(() -> new UsernameNotFoundException("El usuario con el username %s, no existe".formatted(username)));
     }
+
 }
