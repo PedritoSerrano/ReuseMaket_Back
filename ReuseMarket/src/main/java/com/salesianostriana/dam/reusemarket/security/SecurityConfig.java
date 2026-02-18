@@ -94,28 +94,30 @@ public class SecurityConfig {
         return configuration.getAuthenticationManager();
     }
 
-//    @PostConstruct
-//    void init() {
-//        if (usuarioRepository.count() == 0) {
-//            usuarioRepository.save(Usuario.builder()
-//                    .nombre("Admin Principal")
-//                    .email("admin@reusemarket.com")
-//                    .password(passwordEncoder.encode("admin123"))
-//                    .activo(true)
-//                            .fechaRegistro(LocalDate.now())
-//                    .roles(Set.of(UsuarioRole.ADMIN))
-//                    .build());
-//
-//            usuarioRepository.save(Usuario.builder()
-//                    .nombre("Pedro PM")
-//                    .email("pedro@user.com")
-//                    .password(passwordEncoder.encode("user123"))
-//                    .activo(true)
-//                            .fechaRegistro(LocalDate.now())
-//                    .roles(Set.of(UsuarioRole.USER))
-//                    .build());
-//        }
-//    }
+    @PostConstruct
+    void init() {
+        if (usuarioRepository.count() == 0) {
+            usuarioRepository.save(Usuario.builder()
+                            .username("admin")
+                    .nombre("Admin Principal")
+                    .email("admin@reusemarket.com")
+                    .password(passwordEncoder.encode("admin123"))
+                    .activo(true)
+                            .fechaRegistro(LocalDate.now())
+                    .roles(Set.of(UsuarioRole.ADMIN))
+                    .build());
+
+            usuarioRepository.save(Usuario.builder()
+                    .username("user")
+                    .nombre("Pedro PM")
+                    .email("pedro@user.com")
+                    .password(passwordEncoder.encode("user123"))
+                    .activo(true)
+                            .fechaRegistro(LocalDate.now())
+                    .roles(Set.of(UsuarioRole.USER))
+                    .build());
+        }
+    }
 
 
 }
