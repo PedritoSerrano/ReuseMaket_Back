@@ -24,7 +24,74 @@ import java.util.List;
 public class ProductoService {
 
     private final ProductoRepository productoRepository;
+    private final CategoriaService categoriaService;
 
+    // CREAR PRODUCTO
+    public Producto crearProducto(CreateProductoDto cmd, Usuario usuario) throws BadRequestException {
+        Producto producto = Producto.builder()
+                .titulo(cmd.titulo())
+                .descripcion(cmd.descripcion())
+                .precio(cmd.precio())
+                .condicion(cmd.condicion())
+                .usuario(usuario)
+                .estadoAnuncio(EstadoAnuncio.DISPONIBLE)
+                .build();
+
+        if (cmd.fotos() != null && !cmd.fotos().isEmpty()) {
+            producto.setFotos(cmd.fotos());
+        }
+
+        try {
+            Categoria categoria = categoriaService.buscarCategoria(cmd.categoriaId());
+            producto.setCategoria(categoria);
+        } catch (EntityNotFoundException e) {
+            throw new BadRequestException(e.getMessage());
+        }
+
+        return productoRepository.save(producto);
+    }
+
+    // EDITAR PRODUCTO
+    public Producto editarProducto(Long id, CreateProductoDto cmd, Usuario usuario) throws BadRequestException {
+        Producto producto = productoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado el producto con id: " + id));
+
+        if (!producto.getUsuario().getId().equals(usuario.getId())) {
+            throw new RuntimeException("No eres el dueño de este producto y no puedes editarlo");
+        }
+
+        producto.setTitulo(cmd.titulo());
+        producto.setDescripcion(cmd.descripcion());
+        producto.setPrecio(cmd.precio());
+        producto.setCondicion(cmd.condicion());
+
+        if (cmd.fotos() != null && !cmd.fotos().isEmpty()) {
+            producto.setFotos(cmd.fotos());
+        }
+
+        try {
+            Categoria categoria = categoriaService.buscarCategoria(cmd.categoriaId());
+            producto.setCategoria(categoria);
+        } catch (EntityNotFoundException e) {
+            throw new BadRequestException(e.getMessage());
+        }
+
+        return productoRepository.save(producto);
+    }
+
+    // ELIMINAR PRODUCTO
+    public void eliminarProducto(Long id, Usuario usuario) {
+        Producto producto = productoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado el producto con id: " + id));
+
+        if (!producto.getUsuario().getId().equals(usuario.getId())) {
+            throw new RuntimeException("No eres el dueño de este producto y no puedes borrarlo");
+        }
+
+        productoRepository.delete(producto);
+    }
+
+    // CAMBIAR ESTADO DEL PRODUCTO
     public Producto cambiarEstado (Long productoId, EstadoAnuncio estadoAnuncio, Usuario usuario) {
         Producto p = productoRepository.findById(productoId).orElseThrow(
                 () -> new EntityNotFoundException("No se ha encontrado el producto con id %d".formatted(productoId))
@@ -36,6 +103,8 @@ public class ProductoService {
         return productoRepository.save(p);
     }
 
+
+    // LISTAR TODOS PRODUCTOS
     public Page<ProductoDetailDto> findAll(Pageable pageable){
         Page<ProductoDetailDto> lista = productoRepository.findAll(pageable)
                 .map(ProductoDetailDto::of);
@@ -45,6 +114,7 @@ public class ProductoService {
         return lista;
     }
 
+    // FILTRAR PRODUCTOS
     public Page<Producto> filtrar(Pageable pageable, ProductoFiltroDto productoDetailDto){
         return productoRepository.findBy(
                 PredicateSpecification.allOf(

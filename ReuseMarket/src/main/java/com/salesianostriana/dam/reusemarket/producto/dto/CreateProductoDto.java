@@ -4,6 +4,7 @@ import com.salesianostriana.dam.reusemarket.producto.model.enums.Condicion;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 import java.util.Set;
 
@@ -25,6 +26,7 @@ public record CreateProductoDto(
         @NotNull(message = "El producto debe pertenecer a una categoría")
         Long categoriaId,
 
+        @Size(max = 3, message = "No puedes subir más de 3 fotos por producto")
         Set<String> fotos
 
 )
