@@ -1,5 +1,7 @@
 package com.salesianostriana.dam.reusemarket.security;
 
+import com.salesianostriana.dam.reusemarket.security.error.JwtAccessDeniedHandler;
+import com.salesianostriana.dam.reusemarket.security.error.JwtAuthenticationEntryPoint;
 import com.salesianostriana.dam.reusemarket.security.jwt.JwtAuthenticationFilter;
 import com.salesianostriana.dam.reusemarket.usuario.model.Usuario;
 import com.salesianostriana.dam.reusemarket.usuario.model.UsuarioRole;
@@ -38,8 +40,8 @@ public class SecurityConfig {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtAuthenticationFilter authenticationFilter;
-    //private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
-    //private final JwtAccessDeniedHandler jwtAccessDeniedHandler;
+    private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
+    private final JwtAccessDeniedHandler jwtAccessDeniedHandler;
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -47,6 +49,12 @@ public class SecurityConfig {
                 .httpBasic(basic -> basic.disable())
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                )
+                .exceptionHandling(
+                    except->
+                            except
+                                    .accessDeniedHandler(jwtAccessDeniedHandler)
+                                    .authenticationEntryPoint(jwtAuthenticationEntryPoint)
                 )
                 .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
@@ -62,12 +70,10 @@ public class SecurityConfig {
                     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
                     source.registerCorsConfiguration("/**", configuration);
                     corfConf.configurationSource(source);
+
+
                 });
-                /*.exceptionHandling(excepz ->
-                        excepz
-                                .authenticationEntryPoint(jwtAuthenticationEntryPoint)
-                                .accessDeniedHandler(jwtAccessDeniedHandler)
-                );*/
+
         http.authorizeHttpRequests(
                 auth -> auth
                         .requestMatchers("/error").permitAll()
