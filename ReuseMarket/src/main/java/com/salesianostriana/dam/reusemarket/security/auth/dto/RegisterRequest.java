@@ -27,8 +27,6 @@ public record RegisterRequest(
         String email,
 
         @NotBlank(message = "El nombre es obligatorio")
-        String nombre,
-        @NotBlank(message = "Los apellidos son obligatorios")
-        String apellidos
+        String nombre
 ) {
 }

@@ -25,5 +25,6 @@ public class Categoria {
     private String descripcion;
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "categoria")
+    @ToString.Exclude
     private List<Producto> listaProducto;
 }

@@ -1,7 +1,9 @@
  package com.salesianostriana.dam.reusemarket.producto.controller;
 
+import com.salesianostriana.dam.reusemarket.producto.dto.CreateProductoDto;
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoDetailDto;
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoFiltroDto;
+import com.salesianostriana.dam.reusemarket.producto.dto.ProductoResponseDto;
 import com.salesianostriana.dam.reusemarket.producto.model.enums.Condicion;
 import com.salesianostriana.dam.reusemarket.producto.model.enums.EstadoAnuncio;
 import com.salesianostriana.dam.reusemarket.producto.service.ProductoService;
@@ -14,11 +16,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -113,7 +118,7 @@ public class ProductoController {
     }
 
 
-    @GetMapping
+    @GetMapping("/filtrar")
     @Operation(summary = "Filtra productos por múltiples criterios",
             description = "Permite filtrar productos por categoría, condición, estado del anuncio y rango de precios. Todos los filtros son opcionales y se pueden combinar.")
     @ApiResponses({
@@ -274,4 +279,5 @@ public class ProductoController {
             @PageableDefault (size = 10,page = 0,direction = Sort.Direction.ASC, sort = "fechaPublicacion") Pageable pageable){
         return ResponseEntity.ok(productoService.findAll(pageable));
     }
+
 }

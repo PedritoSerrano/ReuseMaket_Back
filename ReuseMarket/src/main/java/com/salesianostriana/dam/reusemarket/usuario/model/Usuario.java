@@ -1,16 +1,15 @@
 package com.salesianostriana.dam.reusemarket.usuario.model;
 
+import com.salesianostriana.dam.reusemarket.producto.model.Producto;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDate;
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 
@@ -48,6 +47,7 @@ public class Usuario implements UserDetails {
     private double reputacionMedia;
 
     @Column(nullable = false)
+    @CreationTimestamp
     private LocalDate fechaRegistro;
 
     @Builder.Default
@@ -55,6 +55,16 @@ public class Usuario implements UserDetails {
 
     @ElementCollection(fetch = FetchType.EAGER)
     private Set<UsuarioRole> roles;
+
+    @ManyToMany
+    @JoinTable(
+            name = "usuario_favoritos",
+            joinColumns = @JoinColumn(name = "usuario_id"),
+            inverseJoinColumns = @JoinColumn(name = "producto_id")
+    )
+    @Builder.Default
+    @ToString.Exclude
+    private Set<Producto> favoritos = new HashSet<>();
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
