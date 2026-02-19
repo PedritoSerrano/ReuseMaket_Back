@@ -1,6 +1,7 @@
 package com.salesianostriana.dam.reusemarket.usuario.controller;
 
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoDetailDto;
+import com.salesianostriana.dam.reusemarket.producto.dto.ProductoSummaryDto;
 import com.salesianostriana.dam.reusemarket.usuario.dto.UsuarioResponse;
 import com.salesianostriana.dam.reusemarket.usuario.model.Usuario;
 import com.salesianostriana.dam.reusemarket.usuario.service.UsuarioService;
@@ -32,8 +33,8 @@ public class UsuarioController {
     }
 
     @GetMapping("/favoritos")
-    public Page<ProductoDetailDto> obtenerProductosFavoritos(@PageableDefault Pageable pageable, @AuthenticationPrincipal Usuario usuario) {
-        return usuarioService.obtenerFavoritos(pageable, usuario).map(ProductoDetailDto::of);
+    public Page<ProductoSummaryDto> obtenerProductosFavoritos(@PageableDefault Pageable pageable, @AuthenticationPrincipal Usuario usuario) {
+        return usuarioService.obtenerFavoritos(pageable, usuario).map(ProductoSummaryDto::of);
     }
 
 }

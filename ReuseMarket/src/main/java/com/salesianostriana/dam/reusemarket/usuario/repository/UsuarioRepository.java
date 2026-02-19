@@ -19,11 +19,12 @@ public interface UsuarioRepository extends JpaRepository<Usuario, UUID> {
 
     boolean existsByUsername(String username);
 
-    @Query("SELECT p FROM Usuario u " +
-            "JOIN u.favoritos p " +
-            "JOIN FETCH p.categoria " +
-            "LEFT JOIN FETCH p.usuario " +
-            "WHERE u.id = :usuarioId")
+    @Query("""
+    SELECT DISTINCT p FROM Usuario u 
+    JOIN u.favoritos p 
+    LEFT JOIN FETCH p.fotos 
+    WHERE u.id = :usuarioId
+    """)
     Page<Producto> findFavoritosByUsuarioId(Pageable pageable, @Param("usuarioId") UUID usuarioId);
 
     @EntityGraph(attributePaths = "favoritos")
