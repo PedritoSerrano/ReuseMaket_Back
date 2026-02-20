@@ -16,20 +16,11 @@ public record ProductoDetailDto(
         LocalDateTime fechaPublicacion,
         Condicion condicion,
         EstadoAnuncio estadoAnuncio,
-        UsuarioSimple usuario,
-        CategoriaSimple categoria
+        String username,
+        String categoriaNombre
 ) {
 
-    public record UsuarioSimple(
-            String nombre,
-            LocalDate fechaRegistro
-    ){}
-
-    public record CategoriaSimple(
-            String nombre
-    ){}
-
-    public static ProductoDetailDto of(Producto producto){
+    public static ProductoDetailDto of(Producto producto) {
         return new ProductoDetailDto(
                 producto.getTitulo(),
                 producto.getPrecio(),
@@ -37,12 +28,11 @@ public record ProductoDetailDto(
                 producto.getFechaPublicacion(),
                 producto.getCondicion(),
                 producto.getEstadoAnuncio(),
-                producto.getUsuario() != null ? new UsuarioSimple(
-                        producto.getUsuario().getNombre(),
-                        producto.getUsuario().getFechaRegistro()) : null,
-                producto.getCategoria() != null ? new CategoriaSimple(
+                producto.getUsuario() != null ?
+                        producto.getUsuario().getNombre() : "Sin nombre",
+                producto.getCategoria() != null ?
                         producto.getCategoria().getNombre()
-                ) : null
+                        : "No tiene categoría"
         );
     }
 }

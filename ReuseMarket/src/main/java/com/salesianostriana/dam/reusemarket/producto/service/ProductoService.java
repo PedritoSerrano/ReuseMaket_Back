@@ -1,5 +1,8 @@
 package com.salesianostriana.dam.reusemarket.producto.service;
 
+import com.salesianostriana.dam.reusemarket.categoria.model.Categoria;
+import com.salesianostriana.dam.reusemarket.categoria.service.CategoriaService;
+import com.salesianostriana.dam.reusemarket.producto.dto.CreateProductoDto;
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoDetailDto;
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoFiltroDto;
 import com.salesianostriana.dam.reusemarket.producto.model.Producto;
@@ -8,6 +11,7 @@ import com.salesianostriana.dam.reusemarket.producto.repository.ProductoReposito
 import com.salesianostriana.dam.reusemarket.usuario.model.Usuario;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.PredicateSpecification;
@@ -53,5 +57,9 @@ public class ProductoService {
         );
     }
 
+
+    public  Page<Producto>listarMisAnuncios(Pageable pageable, Usuario usuario){
+        return productoRepository.findByUsuarioId(usuario.getId(), pageable);
+    }
 
 }

@@ -58,6 +58,7 @@ public class AuthService {
         return JwtUserResponse.builder()
                 .username(user.getUsername())
                 .email(user.getEmail())
+                .roles(user.getRoles())
                 .token(token)
                 .build();
     }
