@@ -24,7 +24,6 @@ import java.util.List;
 public class ProductoService {
 
     private final ProductoRepository productoRepository;
-    private final CategoriaService categoriaService;
 
     public Producto cambiarEstado (Long productoId, EstadoAnuncio estadoAnuncio, Usuario usuario) {
         Producto p = productoRepository.findById(productoId).orElseThrow(
@@ -37,9 +36,8 @@ public class ProductoService {
         return productoRepository.save(p);
     }
 
-    public Page<ProductoDetailDto> findAll(Pageable pageable){
-        Page<ProductoDetailDto> lista = productoRepository.findAll(pageable)
-                .map(ProductoDetailDto::of);
+    public Page<Producto> findAll(Pageable pageable){
+        Page<Producto> lista = productoRepository.findAll(pageable);
         if (lista.isEmpty()){
             throw new EntityNotFoundException("No se han encontrado productos para listar");
         }
@@ -56,6 +54,11 @@ public class ProductoService {
                 ),
                 q -> q.page(pageable)
         );
+    }
+
+
+    public  Page<Producto>listarMisAnuncios(Pageable pageable, Usuario usuario){
+        return productoRepository.findByUsuarioId(usuario.getId(), pageable);
     }
 
 }

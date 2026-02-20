@@ -1,9 +1,10 @@
- package com.salesianostriana.dam.reusemarket.producto.controller;
+package com.salesianostriana.dam.reusemarket.producto.controller;
 
 import com.salesianostriana.dam.reusemarket.producto.dto.CreateProductoDto;
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoDetailDto;
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoFiltroDto;
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoResponseDto;
+import com.salesianostriana.dam.reusemarket.producto.model.Producto;
 import com.salesianostriana.dam.reusemarket.producto.model.enums.Condicion;
 import com.salesianostriana.dam.reusemarket.producto.model.enums.EstadoAnuncio;
 import com.salesianostriana.dam.reusemarket.producto.service.ProductoService;
@@ -277,7 +278,59 @@ public class ProductoController {
     })
     public ResponseEntity<Page<ProductoDetailDto>> listarProductos(
             @PageableDefault (size = 10,page = 0,direction = Sort.Direction.ASC, sort = "fechaPublicacion") Pageable pageable){
-        return ResponseEntity.ok(productoService.findAll(pageable));
+        return ResponseEntity.ok(productoService.findAll(pageable).map(ProductoDetailDto::of));
     }
+
+    @GetMapping("/mis-anuncios")
+    @Operation(summary = "Obtiene los anuncios del usuario autenticado",
+            description = "Devuelve una lista paginada con todos los productos que ha publicado el usuario que realiza la petición (independientemente de su estado).")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Lista de mis productos obtenida correctamente",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = Page.class),
+                            examples = @ExampleObject(
+                                    value = """
+                                            {
+                                                "content": [
+                                                    {
+                                                        "titulo": "Bicicleta de montaña",
+                                                        "precio": 350.00,
+                                                        "estadoAnuncio": "DISPONIBLE",
+                                                        "fechaPublicacion": "2026-02-19T10:30:00"
+                                                    }
+                                                ],
+                                                "pageable": {
+                                                    "pageNumber": 0,
+                                                    "pageSize": 10
+                                                },
+                                                "totalElements": 1,
+                                                "totalPages": 1
+                                            }
+                                            """
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "El usuario no está autenticado (Token inválido o ausente)"
+            )
+    })
+    public ResponseEntity<Page<ProductoDetailDto>>obtenerMisProductos(@PageableDefault
+                                                                      (size = 10,page = 0,direction = Sort.Direction.ASC, sort = "fechaPublicacion") Pageable pageable,
+                                                                      @AuthenticationPrincipal Usuario usuario
+                                                                      ){
+        Page<Producto>misProductos = productoService.listarMisAnuncios(pageable,usuario);
+
+        return ResponseEntity.ok(
+                misProductos.map(ProductoDetailDto::of)
+        );
+
+    }
+
+
+
 
 }
