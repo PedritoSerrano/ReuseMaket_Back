@@ -38,7 +38,7 @@ public class UsuarioService {
                     .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado"));
             Producto producto = productoRepository.findById(idProducto)
                     .orElseThrow(() -> new EntityNotFoundException("El producto con el id: %d, no existe".formatted(idProducto)));
-            usuario.getFavoritos().add(producto);
+            usuario.getFavoritos().remove(producto);
             return usuarioRepository.save(usuario);
         } catch (EntityNotFoundException e) {
             throw new BadRequestException(e.getMessage());
