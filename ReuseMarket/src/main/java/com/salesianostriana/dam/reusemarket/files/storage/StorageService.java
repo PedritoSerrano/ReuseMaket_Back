@@ -1,7 +1,7 @@
 package com.salesianostriana.dam.reusemarket.files.storage;
 
 import com.salesianostriana.dam.reusemarket.files.shared.model.FileMetaData;
-import jakarta.annotation.Resource;
+import org.springframework.core.io.Resource;
 import org.springframework.web.multipart.MultipartFile;
 
 public interface StorageService {

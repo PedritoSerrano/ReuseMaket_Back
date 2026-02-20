@@ -4,7 +4,9 @@ import com.salesianostriana.dam.reusemarket.files.shared.model.FileMetaData;
 import com.salesianostriana.dam.reusemarket.files.shared.utils.MimeTypeDetector;
 import com.salesianostriana.dam.reusemarket.files.storage.StorageService;
 import com.salesianostriana.dam.reusemarket.files.web.dto.FileResponse;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
