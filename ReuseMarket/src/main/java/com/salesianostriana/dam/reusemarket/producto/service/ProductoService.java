@@ -1,7 +1,5 @@
 package com.salesianostriana.dam.reusemarket.producto.service;
 
-import com.salesianostriana.dam.reusemarket.categoria.model.Categoria;
-import com.salesianostriana.dam.reusemarket.categoria.service.CategoriaService;
 import com.salesianostriana.dam.reusemarket.producto.dto.CreateProductoDto;
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoDetailDto;
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoFiltroDto;
@@ -16,8 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.PredicateSpecification;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -105,26 +102,39 @@ public class ProductoService {
 
 
     // LISTAR TODOS PRODUCTOS
-    public Page<ProductoDetailDto> findAll(Pageable pageable){
-        Page<ProductoDetailDto> lista = productoRepository.findAll(pageable)
-                .map(ProductoDetailDto::of);
+    @Transactional(readOnly = true)
+    public Page<Producto> findAll(Pageable pageable){
+        Page<Producto> lista = productoRepository.findAll(pageable);
+    
         if (lista.isEmpty()){
             throw new EntityNotFoundException("No se han encontrado productos para listar");
         }
         return lista;
     }
 
-    // FILTRAR PRODUCTOS
-    public Page<Producto> filtrar(Pageable pageable, ProductoFiltroDto productoDetailDto){
-        return productoRepository.findBy(
+    @Transactional(readOnly = true)
+    public Page<Producto> filtrar(Pageable pageable, ProductoFiltroDto filtro) {
+        Page<Producto> paginaProductos = productoRepository.findBy(
                 PredicateSpecification.allOf(
-                        ProductoFilter.filtarPorCategoria(productoDetailDto.idCategoria()),
-                        ProductoFilter.filtarPorCondicion(productoDetailDto.condicion()),
-                        ProductoFilter.filtarPorEstado(productoDetailDto.estadoAnuncio()),
-                        ProductoFilter.filtarPorPrecio(productoDetailDto.precioMin(),productoDetailDto.precioMax())
+                        ProductoFilter.filtarPorCategoria(filtro.idCategoria()),
+                        ProductoFilter.filtarPorCondicion(filtro.condicion()),
+                        ProductoFilter.filtarPorEstado(filtro.estadoAnuncio()),
+                        ProductoFilter.filtarPorPrecio(filtro.precioMin(), filtro.precioMax())
                 ),
                 q -> q.page(pageable)
         );
+        paginaProductos.forEach(p -> {
+            if (p.getUsuario() != null) p.getUsuario().getNombre();
+            if (p.getCategoria() != null) p.getCategoria().getNombre();
+            if (p.getFotos() != null) p.getFotos().size();
+        });
+        return paginaProductos;
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ProductoDetailDto> listarMisAnuncios(Pageable pageable, Usuario usuario){
+        return productoRepository.findByUsuarioId(usuario.getId(), pageable)
+                .map(ProductoDetailDto::of);
     }
 
 }
