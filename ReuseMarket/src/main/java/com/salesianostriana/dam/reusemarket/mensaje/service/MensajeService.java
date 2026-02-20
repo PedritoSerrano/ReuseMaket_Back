@@ -1,5 +1,6 @@
 package com.salesianostriana.dam.reusemarket.mensaje.service;
 
+import com.salesianostriana.dam.reusemarket.mensaje.EscribirASiMismo;
 import com.salesianostriana.dam.reusemarket.mensaje.dto.MensajeRequestDto;
 import com.salesianostriana.dam.reusemarket.mensaje.dto.MensajeResponseDto;
 import com.salesianostriana.dam.reusemarket.mensaje.model.Mensaje;
@@ -31,6 +32,9 @@ public class MensajeService {
         Usuario emisor = usuarioRepository.findById(UUID.fromString(dto.idEmisor().toString()))
                 .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado al usuario emisor"));
 
+        if (dto.idEmisor().equals(dto.idReceptor())){
+            throw new EscribirASiMismo("No puedes escribirle a un producto que es tuyo");
+        }
         Mensaje mensaje = MensajeRequestDto.toEntity(dto, producto, emisor, receptor);
         return mensajeRepository.save(mensaje);
     }
