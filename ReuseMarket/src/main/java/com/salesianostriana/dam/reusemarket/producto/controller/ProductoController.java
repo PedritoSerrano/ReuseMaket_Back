@@ -199,8 +199,7 @@ public class ProductoController {
             @RequestParam(required = false) Double precioMin,
             @RequestParam(required = false) Double precioMax){
         ProductoFiltroDto filtro = new ProductoFiltroDto(condicion, estadoAnuncio, precioMin, precioMax, idCategoria);
-        Page<ProductoDetailDto> resultado = productoService.filtrar(pageable, filtro)
-                .map(ProductoDetailDto::of);
+        Page<ProductoDetailDto> resultado = productoService.filtrar(pageable, filtro).map(ProductoDetailDto::of);
         return ResponseEntity.ok(resultado);
     }
 
@@ -318,16 +317,10 @@ public class ProductoController {
                     description = "El usuario no está autenticado (Token inválido o ausente)"
             )
     })
-    public ResponseEntity<Page<ProductoDetailDto>>obtenerMisProductos(@PageableDefault
-                                                                      (size = 10,page = 0,direction = Sort.Direction.ASC, sort = "fechaPublicacion") Pageable pageable,
-                                                                      @AuthenticationPrincipal Usuario usuario
-                                                                      ){
-        Page<Producto>misProductos = productoService.listarMisAnuncios(pageable,usuario);
-
-        return ResponseEntity.ok(
-                misProductos.map(ProductoDetailDto::of)
-        );
-
+    public ResponseEntity<Page<ProductoDetailDto>> obtenerMisProductos(
+            @PageableDefault(size = 10,page = 0,direction = Sort.Direction.ASC, sort = "fechaPublicacion") Pageable pageable,
+            @AuthenticationPrincipal Usuario usuario){
+        return ResponseEntity.ok(productoService.listarMisAnuncios(pageable, usuario));
     }
 
 
