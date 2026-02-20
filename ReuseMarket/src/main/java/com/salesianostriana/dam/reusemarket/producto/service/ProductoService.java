@@ -57,4 +57,9 @@ public class ProductoService {
         );
     }
 
+
+    public  Page<Producto>listarMisAnuncios(Pageable pageable, Usuario usuario){
+        return productoRepository.findByUsuarioId(usuario.getId(), pageable);
+    }
+
 }
