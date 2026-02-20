@@ -36,9 +36,8 @@ public class ProductoService {
         return productoRepository.save(p);
     }
 
-    public Page<ProductoDetailDto> findAll(Pageable pageable){
-        Page<ProductoDetailDto> lista = productoRepository.findAll(pageable)
-                .map(ProductoDetailDto::of);
+    public Page<Producto> findAll(Pageable pageable){
+        Page<Producto> lista = productoRepository.findAll(pageable);
         if (lista.isEmpty()){
             throw new EntityNotFoundException("No se han encontrado productos para listar");
         }

@@ -1,4 +1,4 @@
- package com.salesianostriana.dam.reusemarket.producto.controller;
+package com.salesianostriana.dam.reusemarket.producto.controller;
 
 import com.salesianostriana.dam.reusemarket.producto.dto.CreateProductoDto;
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoDetailDto;
@@ -278,7 +278,7 @@ public class ProductoController {
     })
     public ResponseEntity<Page<ProductoDetailDto>> listarProductos(
             @PageableDefault (size = 10,page = 0,direction = Sort.Direction.ASC, sort = "fechaPublicacion") Pageable pageable){
-        return ResponseEntity.ok(productoService.findAll(pageable));
+        return ResponseEntity.ok(productoService.findAll(pageable).map(ProductoDetailDto::of));
     }
 
     @GetMapping("/mis-anuncios")
