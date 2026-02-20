@@ -10,7 +10,7 @@ public interface ProductoFilter {
 
     static PredicateSpecification<Producto> filtarPorCategoria(Long id){
         return  (from, criteriaBuilder) ->
-                id == null ? criteriaBuilder.and() : criteriaBuilder.equal(from.get("idCategoria"),id);
+                id == null ? criteriaBuilder.and() : criteriaBuilder.equal(from.join("categoria").get("id"),id);
     }
 
     static PredicateSpecification<Producto> filtarPorCondicion(Condicion condicion){
