@@ -2,11 +2,13 @@ package com.salesianostriana.dam.reusemarket.mensaje.controller;
 
 import com.salesianostriana.dam.reusemarket.mensaje.dto.MensajeRequestDto;
 import com.salesianostriana.dam.reusemarket.mensaje.dto.MensajeResponseDto;
-import com.salesianostriana.dam.reusemarket.mensaje.model.Mensaje;
 import com.salesianostriana.dam.reusemarket.mensaje.service.MensajeService;
+import com.salesianostriana.dam.reusemarket.usuario.model.Usuario;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,19 +20,18 @@ public class MensajeController {
 
     private final MensajeService mensajeService;
 
-    @PostMapping("/crear")
-    public ResponseEntity<MensajeResponseDto> crearMensaje(@RequestBody MensajeRequestDto mensajeRequestDto){
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(MensajeResponseDto.of(mensajeService.crearMensaje(mensajeRequestDto)));
+    @GetMapping("/chat/{idChat}")
+    public ResponseEntity<List<MensajeResponseDto>> obtenerMensajesDeChat(
+            @PathVariable Long idChat) {
+        return ResponseEntity.ok(mensajeService.obtenerMensajesPorChat(idChat));
     }
 
-    @GetMapping("/producto/{idProducto}")
-    public ResponseEntity<List<MensajeResponseDto>> listarMensajes(@PathVariable Long idProducto){
-
-        return ResponseEntity.ok(
-                MensajeResponseDto.of(
-                        mensajeService.obtenerMensajesPorProducto(idProducto)
-                )
-        );
+    @PostMapping("/chat/{idChat}")
+    public ResponseEntity<MensajeResponseDto> responderEnChat(
+            @PathVariable Long idChat,
+            @Valid @RequestBody MensajeRequestDto dto,
+            @AuthenticationPrincipal Usuario emisor) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(mensajeService.enviarMensajeAChat(idChat, dto, emisor));
     }
 }

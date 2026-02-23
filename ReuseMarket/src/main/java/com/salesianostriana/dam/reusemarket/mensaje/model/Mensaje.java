@@ -1,6 +1,6 @@
 package com.salesianostriana.dam.reusemarket.mensaje.model;
 
-import com.salesianostriana.dam.reusemarket.producto.model.Producto;
+import com.salesianostriana.dam.reusemarket.chat.model.Chat;
 import com.salesianostriana.dam.reusemarket.usuario.model.Usuario;
 import jakarta.persistence.*;
 import lombok.*;
@@ -27,15 +27,10 @@ public class Mensaje {
     private LocalDateTime fechaEnvio;
 
     @ManyToOne
-    @JoinColumn(name = "producto_id", nullable = false)
-    private Producto producto;
+    @JoinColumn(name = "chat_id", nullable = false)
+    private Chat chat;
 
     @ManyToOne
     @JoinColumn(name = "emisor_id", nullable = false)
     private Usuario emisor;
-
-    @ManyToOne
-    @JoinColumn(name = "receptor_id", nullable = false)
-    private Usuario receptor;
-
 }
