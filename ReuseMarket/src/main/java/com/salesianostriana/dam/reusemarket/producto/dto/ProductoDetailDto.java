@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.util.Set;
 
 public record ProductoDetailDto(
+        Long id,
         String titulo,
         double precio,
         Set<String> fotos,
@@ -22,6 +23,7 @@ public record ProductoDetailDto(
 
     public static ProductoDetailDto of(Producto producto) {
         return new ProductoDetailDto(
+                producto.getId(),
                 producto.getTitulo(),
                 producto.getPrecio(),
                 producto.getFotos(),
