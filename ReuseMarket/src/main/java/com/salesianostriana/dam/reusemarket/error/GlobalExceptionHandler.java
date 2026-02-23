@@ -1,7 +1,7 @@
 package com.salesianostriana.dam.reusemarket.error;
 
 import com.salesianostriana.dam.reusemarket.categoria.error.NombreExistenteError;
-import com.salesianostriana.dam.reusemarket.mensaje.EscribirASiMismo;
+import com.salesianostriana.dam.reusemarket.mensaje.error.EscribirASiMismo;
 import io.jsonwebtoken.JwtException;
 import jakarta.persistence.EntityNotFoundException;
 import org.apache.coyote.BadRequestException;

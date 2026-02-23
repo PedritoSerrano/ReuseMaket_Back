@@ -1,6 +1,6 @@
 package com.salesianostriana.dam.reusemarket.mensaje.service;
 
-import com.salesianostriana.dam.reusemarket.mensaje.EscribirASiMismo;
+import com.salesianostriana.dam.reusemarket.mensaje.error.EscribirASiMismo;
 import com.salesianostriana.dam.reusemarket.mensaje.dto.MensajeRequestDto;
 import com.salesianostriana.dam.reusemarket.mensaje.model.Mensaje;
 import com.salesianostriana.dam.reusemarket.mensaje.repository.MensajeRepository;
