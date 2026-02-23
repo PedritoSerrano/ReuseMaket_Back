@@ -1,6 +1,6 @@
 package com.salesianostriana.dam.reusemarket.files.shared.model;
 
-public interface FileMetada {
+public interface FileMetaData {
 
 
     String getFilename();
