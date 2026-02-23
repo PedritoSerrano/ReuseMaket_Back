@@ -12,7 +12,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/mensajes")
@@ -21,25 +20,18 @@ public class MensajeController {
 
     private final MensajeService mensajeService;
 
-    @PostMapping("/crear")
-    public ResponseEntity<MensajeResponseDto> crearMensaje(
-            @Valid @RequestBody MensajeRequestDto mensajeRequestDto,
-            @AuthenticationPrincipal Usuario usuarioAutenticado) {
-
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(MensajeResponseDto.of(mensajeService.crearMensaje(mensajeRequestDto, usuarioAutenticado)));
+    @GetMapping("/chat/{idChat}")
+    public ResponseEntity<List<MensajeResponseDto>> obtenerMensajesDeChat(
+            @PathVariable Long idChat) {
+        return ResponseEntity.ok(mensajeService.obtenerMensajesPorChat(idChat));
     }
 
-    @GetMapping("/producto/{idProducto}/conversacion/{idOtroUsuario}")
-    public ResponseEntity<List<MensajeResponseDto>> listarMensajes(
-            @PathVariable Long idProducto,
-            @PathVariable UUID idOtroUsuario,
-            @AuthenticationPrincipal Usuario usuarioAutenticado) {
-
-        return ResponseEntity.ok(
-                MensajeResponseDto.of(
-                        mensajeService.obtenerConversacion(idProducto, usuarioAutenticado, idOtroUsuario)
-                )
-        );
+    @PostMapping("/chat/{idChat}")
+    public ResponseEntity<MensajeResponseDto> responderEnChat(
+            @PathVariable Long idChat,
+            @Valid @RequestBody MensajeRequestDto dto,
+            @AuthenticationPrincipal Usuario emisor) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(mensajeService.enviarMensajeAChat(idChat, dto, emisor));
     }
 }
