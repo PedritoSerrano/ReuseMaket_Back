@@ -47,7 +47,7 @@ public class UsuarioService {
 
     public Usuario obtenerUsuario(UUID id) {
         return usuarioRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("El usuario con el id: %s, no existe".formatted(usuario.getId().toString())));
+                .orElseThrow(() -> new EntityNotFoundException("El usuario con el id: %s, no existe".formatted(id.toString())));
     }
 
 }
