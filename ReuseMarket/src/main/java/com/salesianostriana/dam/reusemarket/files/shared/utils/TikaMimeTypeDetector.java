@@ -13,7 +13,7 @@ import java.net.URLConnection;
 @Component
 public class TikaMimeTypeDetector implements MimeTypeDetector {
 
-    private Tika tika;
+    private final Tika tika;
 
     public TikaMimeTypeDetector() {
         tika = new Tika();
@@ -33,7 +33,7 @@ public class TikaMimeTypeDetector implements MimeTypeDetector {
             }
             return "application/octet-stream";
         } catch (IOException e) {
-            throw new StorageException();
+            throw new StorageException(e.getMessage());
         }
     }
 }
