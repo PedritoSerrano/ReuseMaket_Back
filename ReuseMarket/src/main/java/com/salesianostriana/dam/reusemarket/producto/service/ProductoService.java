@@ -4,6 +4,8 @@ import com.salesianostriana.dam.reusemarket.categoria.model.Categoria;
 import com.salesianostriana.dam.reusemarket.categoria.service.CategoriaService;
 import com.salesianostriana.dam.reusemarket.files.shared.model.FileMetaData;
 import com.salesianostriana.dam.reusemarket.files.storage.StorageService;
+import com.salesianostriana.dam.reusemarket.categoria.model.Categoria;
+import com.salesianostriana.dam.reusemarket.categoria.service.CategoriaService;
 import com.salesianostriana.dam.reusemarket.producto.dto.CreateProductoDto;
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoDetailDto;
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoFiltroDto;
@@ -35,7 +37,7 @@ public class ProductoService {
     private final StorageService storageService;
 
     // CREAR PRODUCTO
-    public Producto crearProducto(CreateProductoDto cmd, List<MultipartFile>files, Usuario usuario) throws BadRequestException {
+    public Producto crearProducto(CreateProductoDto cmd, Usuario usuario) throws BadRequestException {
         Producto producto = Producto.builder()
                 .titulo(cmd.titulo())
                 .descripcion(cmd.descripcion())

@@ -10,7 +10,6 @@ import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -19,26 +18,17 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final ProductoRepository productoRepository;
 
-    public Usuario agregarFavorito(Usuario usuario, Long idProducto) throws BadRequestException {
+    public Usuario agregarOEliminarFavorito(Usuario usuario, Long idProducto) throws BadRequestException {
         try {
             usuario = usuarioRepository.findWithFavoritosById(usuario.getId())
                     .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado"));
             Producto producto = productoRepository.findById(idProducto)
                     .orElseThrow(() -> new EntityNotFoundException("El producto con el id: %d, no existe".formatted(idProducto)));
-            usuario.getFavoritos().add(producto);
-            return usuarioRepository.save(usuario);
-        } catch (EntityNotFoundException e) {
-            throw new BadRequestException(e.getMessage());
-        }
-    }
-
-    public Usuario eliminarFavorito(Usuario usuario, Long idProducto) throws BadRequestException {
-        try {
-            usuario = usuarioRepository.findWithFavoritosById(usuario.getId())
-                    .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado"));
-            Producto producto = productoRepository.findById(idProducto)
-                    .orElseThrow(() -> new EntityNotFoundException("El producto con el id: %d, no existe".formatted(idProducto)));
-            usuario.getFavoritos().remove(producto);
+            if (!usuario.getFavoritos().contains(producto)) {
+                usuario.getFavoritos().add(producto);
+            } else {
+                usuario.getFavoritos().remove(producto);
+            }
             return usuarioRepository.save(usuario);
         } catch (EntityNotFoundException e) {
             throw new BadRequestException(e.getMessage());

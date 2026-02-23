@@ -245,7 +245,7 @@ public class ProductoController {
                     description = "No se han encontrado productos que cumplan con los criterios de filtrado"
             )
     })
-    public ResponseEntity<Page<ProductoDetailDto>> filtarProducto(
+    public ResponseEntity<Page<ProductoResponseDto>> filtarProducto(
             @PageableDefault(size = 10, page = 0, direction = Sort.Direction.ASC, sort = "precio") Pageable pageable,
             @RequestParam(required = false) Long idCategoria,
             @RequestParam(required = false) Condicion condicion,
@@ -253,7 +253,7 @@ public class ProductoController {
             @RequestParam(required = false) Double precioMin,
             @RequestParam(required = false) Double precioMax){
         ProductoFiltroDto filtro = new ProductoFiltroDto(condicion, estadoAnuncio, precioMin, precioMax, idCategoria);
-        Page<ProductoDetailDto> resultado = productoService.filtrar(pageable, filtro).map(ProductoDetailDto::of);
+        Page<ProductoResponseDto> resultado = productoService.filtrar(pageable, filtro).map(ProductoResponseDto::of);
         return ResponseEntity.ok(resultado);
     }
 
@@ -330,9 +330,9 @@ public class ProductoController {
                     description = "No se han encontrado productos para listar"
             )
     })
-    public ResponseEntity<Page<ProductoDetailDto>> listarProductos(
+    public ResponseEntity<Page<ProductoResponseDto>> listarProductos(
             @PageableDefault (size = 10,page = 0,direction = Sort.Direction.ASC, sort = "fechaPublicacion") Pageable pageable){
-        return ResponseEntity.ok(productoService.findAll(pageable).map(ProductoDetailDto::of));
+        return ResponseEntity.ok(productoService.findAll(pageable).map(ProductoResponseDto::of));
     }
 
     @GetMapping("/mis-anuncios")
