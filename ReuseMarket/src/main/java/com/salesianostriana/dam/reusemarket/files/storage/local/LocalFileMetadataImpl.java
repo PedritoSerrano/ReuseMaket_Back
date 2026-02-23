@@ -12,4 +12,14 @@ public class LocalFileMetadataImpl extends AbstractFileMetadata {
                 .filename(filename)
                 .build();
     }
+
+    @Override
+    public String getDeleteUrl() {
+        return "";
+    }
+
+    @Override
+    public void setDeletedId(String deletedId) {
+
+    }
 }
