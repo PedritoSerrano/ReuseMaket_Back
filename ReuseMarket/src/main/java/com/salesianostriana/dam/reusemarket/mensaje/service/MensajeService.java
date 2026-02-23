@@ -2,7 +2,6 @@ package com.salesianostriana.dam.reusemarket.mensaje.service;
 
 import com.salesianostriana.dam.reusemarket.mensaje.EscribirASiMismo;
 import com.salesianostriana.dam.reusemarket.mensaje.dto.MensajeRequestDto;
-import com.salesianostriana.dam.reusemarket.mensaje.dto.MensajeResponseDto;
 import com.salesianostriana.dam.reusemarket.mensaje.model.Mensaje;
 import com.salesianostriana.dam.reusemarket.mensaje.repository.MensajeRepository;
 import com.salesianostriana.dam.reusemarket.producto.model.Producto;
@@ -24,27 +23,32 @@ public class MensajeService {
     private final ProductoRepository productoRepository;
     private final UsuarioRepository usuarioRepository;
 
-    public Mensaje crearMensaje(MensajeRequestDto dto){
+    public Mensaje crearMensaje(MensajeRequestDto dto, Usuario emisor){
         Producto producto = productoRepository.findById(dto.idProducto())
                 .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado el producto para chatear"));
-        Usuario receptor = usuarioRepository.findById(UUID.fromString(dto.idReceptor().toString()))
-                .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado al usuario que le quieres enviar el mensaje"));
-        Usuario emisor = usuarioRepository.findById(UUID.fromString(dto.idEmisor().toString()))
-                .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado al usuario emisor"));
 
-        if (dto.idEmisor().equals(dto.idReceptor())){
+        Usuario receptor = usuarioRepository.findById(dto.idReceptor())
+                .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado al usuario que le quieres enviar el mensaje"));
+
+        if (emisor.getId().equals(receptor.getId())){
             throw new EscribirASiMismo("No puedes escribirle a un producto que es tuyo");
         }
+
         Mensaje mensaje = MensajeRequestDto.toEntity(dto, producto, emisor, receptor);
         return mensajeRepository.save(mensaje);
     }
 
-    public List<Mensaje> obtenerMensajesPorProducto(Long idProducto) {
+    public List<Mensaje> obtenerConversacion(Long idProducto, Usuario usuarioAutenticado, UUID idOtroUsuario) {
         Producto producto = productoRepository.findById(idProducto)
-                .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado el producto para ver mensajes"));
-        List<Mensaje> mensajes = mensajeRepository.findByProducto(producto);
-        return mensajes;
+                .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado el producto"));
 
+        Usuario otroUsuario = usuarioRepository.findById(idOtroUsuario)
+                .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado"));
+
+        return mensajeRepository.findConversacionByProductoAndUsuarios(
+                producto.getId(),
+                usuarioAutenticado.getId(),
+                otroUsuario.getId()
+        );
     }
-
 }
