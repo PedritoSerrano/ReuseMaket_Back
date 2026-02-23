@@ -2,6 +2,7 @@ package com.salesianostriana.dam.reusemarket.usuario.controller;
 
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoSummaryDto;
 import com.salesianostriana.dam.reusemarket.usuario.dto.UsuarioResponse;
+import com.salesianostriana.dam.reusemarket.usuario.dto.UsuarioSummaryDTO;
 import com.salesianostriana.dam.reusemarket.usuario.model.Usuario;
 import com.salesianostriana.dam.reusemarket.usuario.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -19,6 +20,8 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/usuarios")
@@ -92,6 +95,16 @@ public class UsuarioController {
             @PageableDefault Pageable pageable,
             @Parameter(hidden = true) @AuthenticationPrincipal Usuario usuario) {
         return usuarioService.obtenerFavoritos(pageable, usuario).map(ProductoSummaryDto::of);
+    }
+
+    @GetMapping
+    public ResponseEntity<UsuarioSummaryDTO> obtenerMiPerfilUsuario(@AuthenticationPrincipal Usuario usuario) {
+        return ResponseEntity.ok(UsuarioSummaryDTO.of(usuarioService.obtenerUsuario(usuario.getId())));
+    }
+
+    @GetMapping("/cuenta")
+    public ResponseEntity<UsuarioSummaryDTO> obtenerMiPerfilUsuario(UUID id) {
+        return ResponseEntity.ok(UsuarioSummaryDTO.of(usuarioService.obtenerUsuario(id)));
     }
 
 }
