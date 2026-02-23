@@ -1,5 +1,7 @@
 package com.salesianostriana.dam.reusemarket.producto.service;
 
+import com.salesianostriana.dam.reusemarket.categoria.model.Categoria;
+import com.salesianostriana.dam.reusemarket.categoria.service.CategoriaService;
 import com.salesianostriana.dam.reusemarket.producto.dto.CreateProductoDto;
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoDetailDto;
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoFiltroDto;
