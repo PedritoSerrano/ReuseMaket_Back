@@ -25,6 +25,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -45,7 +46,7 @@ public class ProductoController {
     private final ProductoService productoService;
 
     // Crear producto
-    @PostMapping (consumes = {"multipart/form-data"})
+    @PostMapping (consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Crear un nuevo producto", description = "Crea un producto asociado al usuario autenticado.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Producto creado exitosamente"),
