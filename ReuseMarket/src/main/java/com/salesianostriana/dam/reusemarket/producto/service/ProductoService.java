@@ -16,15 +16,81 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.PredicateSpecification;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
 public class ProductoService {
 
     private final ProductoRepository productoRepository;
+    private final CategoriaService categoriaService;
 
+    // CREAR PRODUCTO
+    public Producto crearProducto(CreateProductoDto cmd, Usuario usuario) throws BadRequestException {
+        Producto producto = Producto.builder()
+                .titulo(cmd.titulo())
+                .descripcion(cmd.descripcion())
+                .precio(cmd.precio())
+                .condicion(cmd.condicion())
+                .usuario(usuario)
+                .estadoAnuncio(EstadoAnuncio.DISPONIBLE)
+                .build();
+
+        if (cmd.fotos() != null && !cmd.fotos().isEmpty()) {
+            producto.setFotos(cmd.fotos());
+        }
+
+        try {
+            Categoria categoria = categoriaService.buscarCategoria(cmd.categoriaId());
+            producto.setCategoria(categoria);
+        } catch (EntityNotFoundException e) {
+            throw new BadRequestException(e.getMessage());
+        }
+
+        return productoRepository.save(producto);
+    }
+
+    // EDITAR PRODUCTO
+    public Producto editarProducto(Long id, CreateProductoDto cmd, Usuario usuario) throws BadRequestException {
+        Producto producto = productoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado el producto con id: " + id));
+
+        if (!producto.getUsuario().getId().equals(usuario.getId())) {
+            throw new RuntimeException("No eres el dueño de este producto y no puedes editarlo");
+        }
+
+        producto.setTitulo(cmd.titulo());
+        producto.setDescripcion(cmd.descripcion());
+        producto.setPrecio(cmd.precio());
+        producto.setCondicion(cmd.condicion());
+
+        if (cmd.fotos() != null && !cmd.fotos().isEmpty()) {
+            producto.setFotos(cmd.fotos());
+        }
+
+        try {
+            Categoria categoria = categoriaService.buscarCategoria(cmd.categoriaId());
+            producto.setCategoria(categoria);
+        } catch (EntityNotFoundException e) {
+            throw new BadRequestException(e.getMessage());
+        }
+
+        return productoRepository.save(producto);
+    }
+
+    // ELIMINAR PRODUCTO
+    public void eliminarProducto(Long id, Usuario usuario) {
+        Producto producto = productoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado el producto con id: " + id));
+
+        if (!producto.getUsuario().getId().equals(usuario.getId())) {
+            throw new RuntimeException("No eres el dueño de este producto y no puedes borrarlo");
+        }
+
+        productoRepository.delete(producto);
+    }
+
+    // CAMBIAR ESTADO DEL PRODUCTO
     public Producto cambiarEstado (Long productoId, EstadoAnuncio estadoAnuncio, Usuario usuario) {
         Producto p = productoRepository.findById(productoId).orElseThrow(
                 () -> new EntityNotFoundException("No se ha encontrado el producto con id %d".formatted(productoId))
@@ -36,29 +102,41 @@ public class ProductoService {
         return productoRepository.save(p);
     }
 
+
+    // LISTAR TODOS PRODUCTOS
+    @Transactional(readOnly = true)
     public Page<Producto> findAll(Pageable pageable){
         Page<Producto> lista = productoRepository.findAll(pageable);
+    
         if (lista.isEmpty()){
             throw new EntityNotFoundException("No se han encontrado productos para listar");
         }
         return lista;
     }
 
-    public Page<Producto> filtrar(Pageable pageable, ProductoFiltroDto productoDetailDto){
-        return productoRepository.findBy(
+    @Transactional(readOnly = true)
+    public Page<Producto> filtrar(Pageable pageable, ProductoFiltroDto filtro) {
+        Page<Producto> paginaProductos = productoRepository.findBy(
                 PredicateSpecification.allOf(
-                        ProductoFilter.filtarPorCategoria(productoDetailDto.idCategoria()),
-                        ProductoFilter.filtarPorCondicion(productoDetailDto.condicion()),
-                        ProductoFilter.filtarPorEstado(productoDetailDto.estadoAnuncio()),
-                        ProductoFilter.filtarPorPrecio(productoDetailDto.precioMin(),productoDetailDto.precioMax())
+                        ProductoFilter.filtarPorCategoria(filtro.idCategoria()),
+                        ProductoFilter.filtarPorCondicion(filtro.condicion()),
+                        ProductoFilter.filtarPorEstado(filtro.estadoAnuncio()),
+                        ProductoFilter.filtarPorPrecio(filtro.precioMin(), filtro.precioMax())
                 ),
                 q -> q.page(pageable)
         );
+        paginaProductos.forEach(p -> {
+            if (p.getUsuario() != null) p.getUsuario().getNombre();
+            if (p.getCategoria() != null) p.getCategoria().getNombre();
+            if (p.getFotos() != null) p.getFotos().size();
+        });
+        return paginaProductos;
     }
 
-
-    public  Page<Producto>listarMisAnuncios(Pageable pageable, Usuario usuario){
-        return productoRepository.findByUsuarioId(usuario.getId(), pageable);
+    @Transactional(readOnly = true)
+    public Page<ProductoDetailDto> listarMisAnuncios(Pageable pageable, Usuario usuario){
+        return productoRepository.findByUsuarioId(usuario.getId(), pageable)
+                .map(ProductoDetailDto::of);
     }
 
 }

@@ -38,8 +38,58 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/productos")
 @RequiredArgsConstructor
 public class ProductoController {
+
     private final ProductoService productoService;
 
+    // Crear producto
+    @PostMapping
+    @Operation(summary = "Crear un nuevo producto", description = "Crea un producto asociado al usuario autenticado.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Producto creado exitosamente"),
+            @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos o categoría no encontrada")
+    })
+    public ResponseEntity<ProductoDetailDto> crearProducto(
+            @Valid @RequestBody CreateProductoDto cmd,
+            @AuthenticationPrincipal Usuario usuarioLogueado) throws BadRequestException {
+
+        Producto nuevoProducto = productoService.crearProducto(cmd, usuarioLogueado);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ProductoDetailDto.of(nuevoProducto));
+    }
+
+    // Actualizar producto
+    @PutMapping("/{id}")
+    @Operation(summary = "Editar un producto", description = "Edita un producto existente. Solo el propietario puede hacerlo.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Producto actualizado exitosamente"),
+            @ApiResponse(responseCode = "403", description = "No tienes permiso para editar este producto"),
+            @ApiResponse(responseCode = "404", description = "Producto no encontrado")
+    })
+    public ResponseEntity<ProductoDetailDto> editarProducto(
+            @PathVariable Long id,
+            @Valid @RequestBody CreateProductoDto cmd,
+            @AuthenticationPrincipal Usuario usuarioLogueado) throws BadRequestException {
+
+        Producto productoActualizado = productoService.editarProducto(id, cmd, usuarioLogueado);
+        return ResponseEntity.ok(ProductoDetailDto.of(productoActualizado));
+    }
+
+    // Eliminar producto
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Eliminar un producto", description = "Elimina un producto existente. Solo el propietario puede borrarlo.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Producto eliminado con éxito"),
+            @ApiResponse(responseCode = "403", description = "No tienes permiso para eliminar este producto"),
+            @ApiResponse(responseCode = "404", description = "Producto no encontrado")
+    })
+    public ResponseEntity<?> eliminarProducto(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Usuario usuarioLogueado) {
+
+        productoService.eliminarProducto(id, usuarioLogueado);
+        return ResponseEntity.noContent().build();
+    }
+
+    // Cambiar estado del producto
     @Operation(summary = "Cambia el estado de un anuncio",
             description = "Permite al propietario de un anuncio modificar su estado (DISPONIBLE, VENDIDO, PAUSADO).")
     @ApiResponses({
@@ -118,7 +168,7 @@ public class ProductoController {
         );
     }
 
-
+    // Filtrar productos
     @GetMapping("/filtrar")
     @Operation(summary = "Filtra productos por múltiples criterios",
             description = "Permite filtrar productos por categoría, condición, estado del anuncio y rango de precios. Todos los filtros son opcionales y se pueden combinar.")
@@ -199,11 +249,11 @@ public class ProductoController {
             @RequestParam(required = false) Double precioMin,
             @RequestParam(required = false) Double precioMax){
         ProductoFiltroDto filtro = new ProductoFiltroDto(condicion, estadoAnuncio, precioMin, precioMax, idCategoria);
-        Page<ProductoDetailDto> resultado = productoService.filtrar(pageable, filtro)
-                .map(ProductoDetailDto::of);
+        Page<ProductoDetailDto> resultado = productoService.filtrar(pageable, filtro).map(ProductoDetailDto::of);
         return ResponseEntity.ok(resultado);
     }
 
+    // Listar todos los productos
     @GetMapping
     @Operation(summary = "Devuelve todos los productos disponibles",
                description = "Lista todos los productos del marketplace con paginación. No aplica ningún filtro.")
@@ -318,16 +368,10 @@ public class ProductoController {
                     description = "El usuario no está autenticado (Token inválido o ausente)"
             )
     })
-    public ResponseEntity<Page<ProductoDetailDto>>obtenerMisProductos(@PageableDefault
-                                                                      (size = 10,page = 0,direction = Sort.Direction.ASC, sort = "fechaPublicacion") Pageable pageable,
-                                                                      @AuthenticationPrincipal Usuario usuario
-                                                                      ){
-        Page<Producto>misProductos = productoService.listarMisAnuncios(pageable,usuario);
-
-        return ResponseEntity.ok(
-                misProductos.map(ProductoDetailDto::of)
-        );
-
+    public ResponseEntity<Page<ProductoDetailDto>> obtenerMisProductos(
+            @PageableDefault(size = 10,page = 0,direction = Sort.Direction.ASC, sort = "fechaPublicacion") Pageable pageable,
+            @AuthenticationPrincipal Usuario usuario){
+        return ResponseEntity.ok(productoService.listarMisAnuncios(pageable, usuario));
     }
 
 

@@ -1,6 +1,7 @@
 package com.salesianostriana.dam.reusemarket.error;
 
 import com.salesianostriana.dam.reusemarket.categoria.error.NombreExistenteError;
+import com.salesianostriana.dam.reusemarket.mensaje.EscribirASiMismo;
 import io.jsonwebtoken.JwtException;
 import jakarta.persistence.EntityNotFoundException;
 import org.apache.coyote.BadRequestException;
@@ -37,6 +38,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(NombreExistenteError.class)
     public ProblemDetail handleBadRequestException(NombreExistenteError ex) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        pd.setTitle("Datos duplicados");
+        return pd;
+    }
+
+    @ExceptionHandler(EscribirASiMismo.class)
+    public ProblemDetail handleBadRequestException(EscribirASiMismo ex) {
         ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
         pd.setTitle("Datos duplicados");
         return pd;
