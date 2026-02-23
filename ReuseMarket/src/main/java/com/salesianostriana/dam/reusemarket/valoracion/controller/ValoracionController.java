@@ -1,0 +1,34 @@
+package com.salesianostriana.dam.reusemarket.valoracion.controller;
+
+import com.salesianostriana.dam.reusemarket.usuario.model.Usuario;
+import com.salesianostriana.dam.reusemarket.valoracion.dto.CreateValoracionDto;
+import com.salesianostriana.dam.reusemarket.valoracion.dto.ValoracionResponseDto;
+import com.salesianostriana.dam.reusemarket.valoracion.service.ValoracionService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/v1/valoraciones")
+@RequiredArgsConstructor
+public class ValoracionController {
+
+    private final ValoracionService valoracionService;
+
+    @PostMapping
+    public ResponseEntity<ValoracionResponseDto> crearValoracion(
+            @Valid @RequestBody CreateValoracionDto dto,
+            @AuthenticationPrincipal Usuario usuarioLogueado) {
+
+        ValoracionResponseDto valoracion = valoracionService.crearValoracion(dto, usuarioLogueado);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(valoracion);
+    }
+
+}
