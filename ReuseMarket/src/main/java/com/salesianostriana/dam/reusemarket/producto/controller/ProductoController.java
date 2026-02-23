@@ -32,6 +32,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 @Tag(name = "Producto", description = "Controller de los productos del marketplace")
 @RestController
@@ -42,17 +45,18 @@ public class ProductoController {
     private final ProductoService productoService;
 
     // Crear producto
-    @PostMapping
+    @PostMapping (consumes = {"multipart/form-data"})
     @Operation(summary = "Crear un nuevo producto", description = "Crea un producto asociado al usuario autenticado.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Producto creado exitosamente"),
             @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos o categoría no encontrada")
     })
     public ResponseEntity<ProductoDetailDto> crearProducto(
-            @Valid @RequestBody CreateProductoDto cmd,
+            @Valid @RequestPart ("nuevoProducto") CreateProductoDto cmd,
+            @RequestPart(value = "files", required = false) List<MultipartFile>files,
             @AuthenticationPrincipal Usuario usuarioLogueado) throws BadRequestException {
 
-        Producto nuevoProducto = productoService.crearProducto(cmd, usuarioLogueado);
+        Producto nuevoProducto = productoService.crearProducto(cmd, files,usuarioLogueado);
         return ResponseEntity.status(HttpStatus.CREATED).body(ProductoDetailDto.of(nuevoProducto));
     }
 
