@@ -3,7 +3,6 @@ package com.salesianostriana.dam.reusemarket.usuario.model;
 import com.salesianostriana.dam.reusemarket.producto.model.Producto;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -46,9 +45,9 @@ public class Usuario implements UserDetails {
 
     private double reputacionMedia;
 
+    @Builder.Default
     @Column(nullable = false)
-    @CreationTimestamp
-    private LocalDate fechaRegistro;
+    private LocalDate fechaRegistro = LocalDate.now();
 
     @Builder.Default
     private boolean activo = true;
