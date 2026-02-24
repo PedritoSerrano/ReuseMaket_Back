@@ -14,8 +14,6 @@ public interface ProductoRepository extends JpaRepository<Producto,Long>, JpaSpe
     @EntityGraph(attributePaths = {"usuario", "categoria", "fotos"})
     Page<Producto>findByUsuarioId(UUID usuarioId, Pageable pageable);
 
-    @Override
     @EntityGraph(attributePaths = {"usuario", "categoria", "fotos"})
-    Page<Producto> findAll(Pageable pageable);
-
+    Page<Producto> findByUsuarioIdNot(UUID usuarioId, Pageable pageable);
 }
