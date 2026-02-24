@@ -11,6 +11,7 @@ import com.salesianostriana.dam.reusemarket.producto.model.Producto;
 import com.salesianostriana.dam.reusemarket.producto.model.enums.EstadoAnuncio;
 import com.salesianostriana.dam.reusemarket.producto.repository.ProductoRepository;
 import com.salesianostriana.dam.reusemarket.usuario.model.Usuario;
+import com.salesianostriana.dam.reusemarket.usuario.model.UsuarioRole;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
@@ -99,25 +100,28 @@ public class ProductoService {
         Producto producto = productoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado el producto con id: " + id));
 
-        if (!producto.getUsuario().getId().equals(usuario.getId())) {
-            throw new RuntimeException("No eres el dueño de este producto y no puedes borrarlo");
-        }
+        boolean isAdmin = usuario.getRoles().contains(UsuarioRole.ADMIN);
 
+        if (!isAdmin && !producto.getUsuario().getId().equals(usuario.getId())) {
+            throw new RuntimeException("No tienes permiso para borrar este producto");
+        }
         productoRepository.delete(producto);
     }
 
     // CAMBIAR ESTADO DEL PRODUCTO
     public Producto cambiarEstado (Long productoId, EstadoAnuncio estadoAnuncio, Usuario usuario) {
         Producto p = productoRepository.findById(productoId).orElseThrow(
-                () -> new EntityNotFoundException("No se ha encontrado el producto con id %d".formatted(productoId))
+                () -> new EntityNotFoundException("Producto no encontrado")
         );
-        if (!p.getUsuario().getId().equals(usuario.getId()))
-            throw new RuntimeException("No eres el dueño del producto");
-        p.setEstadoAnuncio(estadoAnuncio);
 
+        boolean isAdmin = usuario.getRoles().contains(UsuarioRole.ADMIN);
+
+        if (!isAdmin && !p.getUsuario().getId().equals(usuario.getId())) {
+            throw new RuntimeException("No tienes permiso para cambiar el estado");
+        }
+        p.setEstadoAnuncio(estadoAnuncio);
         return productoRepository.save(p);
     }
-
 
     // LISTAR TODOS PRODUCTOS
     @Transactional(readOnly = true)
