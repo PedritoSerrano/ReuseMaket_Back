@@ -7,7 +7,10 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-import java.util.List;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.Optional;
 import java.util.UUID;
 
 public interface ProductoRepository extends JpaRepository<Producto,Long>, JpaSpecificationExecutor<Producto>{
@@ -15,5 +18,10 @@ public interface ProductoRepository extends JpaRepository<Producto,Long>, JpaSpe
     Page<Producto>findByUsuarioId(UUID usuarioId, Pageable pageable);
 
     @EntityGraph(attributePaths = {"usuario", "categoria", "fotos"})
+    Page<Producto> findAll(Pageable pageable);
+
+    @Query("SELECT p FROM Producto p LEFT JOIN FETCH p.categoria LEFT JOIN FETCH p.usuario WHERE p.id = :id")
+    Optional<Producto> findByIdWithDetails(@Param("id") Long id);
+
     Page<Producto> findByUsuarioIdNot(UUID usuarioId, Pageable pageable);
 }
