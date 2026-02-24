@@ -22,6 +22,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, UUID> {
     @Query("""
     SELECT DISTINCT p FROM Usuario u 
     JOIN u.favoritos p 
+    LEFT JOIN FETCH p.usuario
     LEFT JOIN FETCH p.fotos 
     WHERE u.id = :usuarioId
     """)

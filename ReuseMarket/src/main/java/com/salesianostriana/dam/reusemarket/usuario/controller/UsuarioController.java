@@ -58,50 +58,12 @@ public class UsuarioController {
             content = @Content
         )
     })
-    @PostMapping("/favoritos/añadir/{id:[0-9]+}")
+    @PostMapping("/favoritos/añadir-eliminar/{id:[0-9]+}")
     public ResponseEntity<UsuarioResponse> agregarFavorito(
             @Parameter(hidden = true) @AuthenticationPrincipal Usuario usuario,
             @Parameter(description = "ID del producto a añadir a favoritos", required = true, example = "1")
             @PathVariable("id") Long idProducto) throws BadRequestException {
-        return ResponseEntity.ok(UsuarioResponse.of(usuarioService.agregarFavorito(usuario, idProducto)));
-    }
-
-    @Operation(
-        summary = "Eliminar producto de favoritos",
-        description = "Permite al usuario autenticado eliminar un producto de su lista de favoritos. " +
-                      "El producto debe existir y estar actualmente en la lista de favoritos del usuario."
-    )
-    @ApiResponses(value = {
-        @ApiResponse(
-            responseCode = "200",
-            description = "Producto eliminado exitosamente de favoritos",
-            content = @Content(
-                mediaType = "application/json",
-                schema = @Schema(implementation = UsuarioResponse.class)
-            )
-        ),
-        @ApiResponse(
-            responseCode = "400",
-            description = "Solicitud incorrecta - El producto no existe o no está en favoritos",
-            content = @Content
-        ),
-        @ApiResponse(
-            responseCode = "401",
-            description = "No autorizado - Usuario no autenticado",
-            content = @Content
-        ),
-        @ApiResponse(
-            responseCode = "404",
-            description = "Producto no encontrado",
-            content = @Content
-        )
-    })
-    @PostMapping("/favoritos/eliminar/{id:[0-9]+}")
-    public ResponseEntity<UsuarioResponse> eliminarFavorito(
-            @Parameter(hidden = true) @AuthenticationPrincipal Usuario usuario,
-            @Parameter(description = "ID del producto a eliminar de favoritos", required = true, example = "1")
-            @PathVariable("id") Long idProducto) throws BadRequestException {
-        return ResponseEntity.ok(UsuarioResponse.of(usuarioService.eliminarFavorito(usuario, idProducto)));
+        return ResponseEntity.ok(UsuarioResponse.of(usuarioService.agregarOEliminarFavorito(usuario, idProducto)));
     }
 
     @Operation(
