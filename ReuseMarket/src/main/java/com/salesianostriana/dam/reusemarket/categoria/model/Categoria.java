@@ -21,7 +21,7 @@ public class Categoria {
 
     @Column(unique = true)
     private String nombre;
-    @Lob
+    @Column(columnDefinition = "TEXT")
     private String descripcion;
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "categoria")
