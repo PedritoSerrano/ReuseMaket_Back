@@ -70,7 +70,7 @@ public class FileController {
     }
 
 
-    @GetMapping("/download/{id:.+}")
+        @GetMapping("/download/{id:.+}")
     public ResponseEntity<Resource> getFile(@PathVariable String id) {
         Resource resource = storageService.loadAsResource(id);
 
