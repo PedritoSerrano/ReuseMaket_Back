@@ -17,11 +17,11 @@ public interface ProductoRepository extends JpaRepository<Producto,Long>, JpaSpe
     @EntityGraph(attributePaths = {"usuario", "categoria", "fotos"})
     Page<Producto>findByUsuarioId(UUID usuarioId, Pageable pageable);
 
-    @Override
     @EntityGraph(attributePaths = {"usuario", "categoria", "fotos"})
     Page<Producto> findAll(Pageable pageable);
 
     @Query("SELECT p FROM Producto p LEFT JOIN FETCH p.categoria LEFT JOIN FETCH p.usuario WHERE p.id = :id")
     Optional<Producto> findByIdWithDetails(@Param("id") Long id);
 
+    Page<Producto> findByUsuarioIdNot(UUID usuarioId, Pageable pageable);
 }

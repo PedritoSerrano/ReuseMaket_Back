@@ -342,8 +342,9 @@ public class ProductoController {
             )
     })
     public ResponseEntity<Page<ProductoResponseDto>> listarProductos(
-            @PageableDefault (size = 10,page = 0,direction = Sort.Direction.ASC, sort = "fechaPublicacion") Pageable pageable){
-        return ResponseEntity.ok(productoService.findAll(pageable).map(ProductoResponseDto::of));
+            @AuthenticationPrincipal Usuario usuarioAutenticado,
+            Pageable pageable) {
+        return ResponseEntity.ok(productoService.findAllExceptoMisProductos(usuarioAutenticado,pageable).map(ProductoResponseDto::of));
     }
 
     @GetMapping("/mis-anuncios")

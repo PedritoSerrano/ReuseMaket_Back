@@ -25,6 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import java.time.LocalDateTime;
@@ -124,9 +125,10 @@ public class ProductoService {
 
     // LISTAR TODOS PRODUCTOS
     @Transactional(readOnly = true)
-    public Page<Producto> findAll(Pageable pageable){
-        Page<Producto> lista = productoRepository.findAll(pageable);
-    
+    public Page<Producto> findAllExceptoMisProductos(Usuario usuarioAutenticado, Pageable pageable){
+
+        Page<Producto> lista = productoRepository.findByUsuarioIdNot(usuarioAutenticado.getId(), pageable);
+
         if (lista.isEmpty()){
             throw new EntityNotFoundException("No se han encontrado productos para listar");
         }
