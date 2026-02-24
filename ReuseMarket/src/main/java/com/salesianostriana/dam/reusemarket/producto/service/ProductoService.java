@@ -7,6 +7,7 @@ import com.salesianostriana.dam.reusemarket.files.storage.StorageService;
 import com.salesianostriana.dam.reusemarket.producto.dto.CreateProductoDto;
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoDetailDto;
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoFiltroDto;
+import com.salesianostriana.dam.reusemarket.producto.dto.ProductoResponseDto;
 import com.salesianostriana.dam.reusemarket.producto.model.Producto;
 import com.salesianostriana.dam.reusemarket.producto.model.enums.EstadoAnuncio;
 import com.salesianostriana.dam.reusemarket.producto.repository.ProductoRepository;
@@ -25,7 +26,14 @@ import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
+<<<<<<< HEAD
 import java.util.stream.Collectors;
+=======
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import java.time.LocalDateTime;
+>>>>>>> origin/preProduction
 
 @Service
 @RequiredArgsConstructor
@@ -125,9 +133,10 @@ public class ProductoService {
 
     // LISTAR TODOS PRODUCTOS
     @Transactional(readOnly = true)
-    public Page<Producto> findAll(Pageable pageable){
-        Page<Producto> lista = productoRepository.findAll(pageable);
-    
+    public Page<Producto> findAllExceptoMisProductos(Usuario usuarioAutenticado, Pageable pageable){
+
+        Page<Producto> lista = productoRepository.findByUsuarioIdNot(usuarioAutenticado.getId(), pageable);
+
         if (lista.isEmpty()){
             throw new EntityNotFoundException("No se han encontrado productos para listar");
         }
@@ -159,4 +168,35 @@ public class ProductoService {
                 .map(ProductoDetailDto::of);
     }
 
+    // COMPRAR PRODUCTO
+    @Transactional
+    public ProductoResponseDto comprarProducto(Long productoId, Usuario comprador) {
+        // 1. Usamos tu método original para que traiga las fotos y categorías de la base de datos
+        Producto p = productoRepository.findByIdWithDetails(productoId).orElseThrow(
+                () -> new EntityNotFoundException("No se ha encontrado el producto con id %d".formatted(productoId))
+        );
+
+        if (p.getUsuario().getId().equals(comprador.getId())) {
+            throw new RuntimeException("No puedes comprar tu propio producto");
+        }
+
+        if (p.getEstadoAnuncio() != EstadoAnuncio.DISPONIBLE) {
+            throw new RuntimeException("Este producto ya no está disponible para su compra");
+        }
+
+        // 2. Cambiamos el estado y guardamos
+        p.setEstadoAnuncio(EstadoAnuncio.VENDIDO);
+        p = productoRepository.save(p);
+
+        // 3. EL TRUCO DE MAGIA: Forzamos a Hibernate a leer los datos "perezosos"
+        // ANTES de que se cierre la transacción para que luego no dé error al crear el JSON
+        if (p.getCategoria() != null) {
+            p.getCategoria().getNombre();
+        }
+        if (p.getFotos() != null) {
+            p.getFotos().size();
+        }
+
+        return ProductoResponseDto.of(p);
+    }
 }

@@ -173,6 +173,16 @@ public class ProductoController {
         );
     }
 
+    // Comprar producto (cambiar estado a VENDIDO para poder valorarlo)
+    @Operation(summary = "Comprar un producto", description = "Simula la compra de un producto cambiándolo a VENDIDO. El comprador no puede ser el dueño del producto.")
+    @PostMapping("/{id}/comprar")
+    public ResponseEntity<ProductoResponseDto> comprarProducto(
+            @PathVariable("id") Long productoId,
+            @AuthenticationPrincipal Usuario usuarioLogueado) {
+
+        return ResponseEntity.ok(productoService.comprarProducto(productoId, usuarioLogueado));
+    }
+
     // Filtrar productos
     @GetMapping("/filtrar")
     @Operation(summary = "Filtra productos por múltiples criterios",
@@ -332,8 +342,9 @@ public class ProductoController {
             )
     })
     public ResponseEntity<Page<ProductoResponseDto>> listarProductos(
-            @PageableDefault (size = 10,page = 0,direction = Sort.Direction.ASC, sort = "fechaPublicacion") Pageable pageable){
-        return ResponseEntity.ok(productoService.findAll(pageable).map(ProductoResponseDto::of));
+            @AuthenticationPrincipal Usuario usuarioAutenticado,
+            Pageable pageable) {
+        return ResponseEntity.ok(productoService.findAllExceptoMisProductos(usuarioAutenticado,pageable).map(ProductoResponseDto::of));
     }
 
     @GetMapping("/mis-anuncios")
