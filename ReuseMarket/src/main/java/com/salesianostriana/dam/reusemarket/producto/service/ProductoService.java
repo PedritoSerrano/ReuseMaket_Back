@@ -2,6 +2,8 @@ package com.salesianostriana.dam.reusemarket.producto.service;
 
 import com.salesianostriana.dam.reusemarket.categoria.model.Categoria;
 import com.salesianostriana.dam.reusemarket.categoria.service.CategoriaService;
+import com.salesianostriana.dam.reusemarket.files.shared.model.FileMetaData;
+import com.salesianostriana.dam.reusemarket.files.storage.StorageService;
 import com.salesianostriana.dam.reusemarket.producto.dto.CreateProductoDto;
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoDetailDto;
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoFiltroDto;
@@ -18,6 +20,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.PredicateSpecification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import java.time.LocalDateTime;
 
@@ -27,9 +35,10 @@ public class ProductoService {
 
     private final ProductoRepository productoRepository;
     private final CategoriaService categoriaService;
+    private final StorageService storageService;
 
     // CREAR PRODUCTO
-    public Producto crearProducto(CreateProductoDto cmd, Usuario usuario) throws BadRequestException {
+    public Producto crearProducto(CreateProductoDto cmd, List<MultipartFile>files, Usuario usuario) throws BadRequestException {
         Producto producto = Producto.builder()
                 .titulo(cmd.titulo())
                 .descripcion(cmd.descripcion())
@@ -40,8 +49,14 @@ public class ProductoService {
                 .fechaPublicacion(LocalDateTime.now())
                 .build();
 
-        if (cmd.fotos() != null && !cmd.fotos().isEmpty()) {
-            producto.setFotos(cmd.fotos());
+        if (files != null && !files.isEmpty()){
+            Set<String>nombreFotos= files.stream()
+                    .map(file -> {
+                        FileMetaData meta = storageService.store(file);
+                        return meta.getId();
+                    })
+                    .collect(Collectors.toSet());
+            producto.setFotos(nombreFotos);
         }
 
         try {
