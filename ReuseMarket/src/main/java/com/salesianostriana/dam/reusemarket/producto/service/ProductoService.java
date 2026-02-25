@@ -121,7 +121,7 @@ public class ProductoService {
     }
 
     // CAMBIAR ESTADO DEL PRODUCTO
-    public Producto cambiarEstado (Long productoId, EstadoAnuncio estadoAnuncio, Usuario usuario) {
+    public Producto cambiarEstado (Long productoId, EstadoAnuncio estadoAnuncio, Usuario usuario) throws BadRequestException {
         Producto p = productoRepository.findById(productoId).orElseThrow(
                 () -> new EntityNotFoundException("Producto no encontrado")
         );
@@ -129,7 +129,7 @@ public class ProductoService {
         boolean isAdmin = usuario.getRoles().contains(UsuarioRole.ADMIN);
 
         if (!isAdmin && !p.getUsuario().getId().equals(usuario.getId())) {
-            throw new RuntimeException("No tienes permiso para cambiar el estado");
+            throw new BadRequestException("No tienes permiso para cambiar el estado");
         }
         p.setEstadoAnuncio(estadoAnuncio);
         return productoRepository.save(p);
@@ -170,18 +170,18 @@ public class ProductoService {
 
     // COMPRAR PRODUCTO
     @Transactional
-    public ProductoResponseDto comprarProducto(Long productoId, Usuario comprador) {
+    public ProductoResponseDto comprarProducto(Long productoId, Usuario comprador) throws BadRequestException {
 
       Producto p = productoRepository.findByIdWithDetails(productoId).orElseThrow(
                 () -> new EntityNotFoundException("No se ha encontrado el producto con id %d".formatted(productoId))
         );
 
         if (p.getUsuario().getId().equals(comprador.getId())) {
-            throw new RuntimeException("No puedes comprar tu propio producto");
+            throw new BadRequestException("No puedes comprar tu propio producto");
         }
 
         if (p.getEstadoAnuncio() != EstadoAnuncio.DISPONIBLE) {
-            throw new RuntimeException("Este producto ya no está disponible para su compra");
+            throw new BadRequestException("Este producto ya no está disponible para su compra");
         }
 
         

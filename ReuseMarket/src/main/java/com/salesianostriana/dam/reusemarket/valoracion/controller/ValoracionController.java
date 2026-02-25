@@ -6,6 +6,7 @@ import com.salesianostriana.dam.reusemarket.valoracion.dto.ValoracionResponseDto
 import com.salesianostriana.dam.reusemarket.valoracion.service.ValoracionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -24,7 +25,7 @@ public class ValoracionController {
     @PostMapping
     public ResponseEntity<ValoracionResponseDto> crearValoracion(
             @Valid @RequestBody CreateValoracionDto dto,
-            @AuthenticationPrincipal Usuario usuarioLogueado) {
+            @AuthenticationPrincipal Usuario usuarioLogueado) throws BadRequestException {
 
         ValoracionResponseDto valoracion = valoracionService.crearValoracion(dto, usuarioLogueado);
 

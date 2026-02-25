@@ -11,6 +11,7 @@ import com.salesianostriana.dam.reusemarket.valoracion.model.Valoracion;
 import com.salesianostriana.dam.reusemarket.valoracion.repository.ValoracionRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.BadRequestException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,24 +27,24 @@ public class ValoracionService {
     private final UsuarioRepository usuarioRepository; // Para guardar la nueva media
 
     @Transactional
-    public ValoracionResponseDto crearValoracion(CreateValoracionDto dto, Usuario usuarioLogueado) {
+    public ValoracionResponseDto crearValoracion(CreateValoracionDto dto, Usuario usuarioLogueado) throws BadRequestException{
 
         Producto producto = productoRepository.findById(dto.productoId())
                 .orElseThrow(() -> new EntityNotFoundException("Producto no encontrado"));
 
         // Producto vendido para valorarlo
         if (producto.getEstadoAnuncio() != EstadoAnuncio.VENDIDO) {
-            throw new IllegalArgumentException("Solo se pueden valorar productos que ya han sido vendidos.");
+            throw new BadRequestException("Solo se pueden valorar productos que ya han sido vendidos.");
         }
 
         // Evitar valoraciones duplicadas (una valoración por producto hecha por usuario)
         if (valoracionRepository.existsByProductoIdAndEvaluadorId(producto.getId(), usuarioLogueado.getId())) {
-            throw new IllegalArgumentException("Ya has valorado este producto anteriormente.");
+            throw new BadRequestException("Ya has valorado este producto anteriormente.");
         }
 
         // Evitar que el usuario valore su propio producto
         if (producto.getUsuario().getId().equals(usuarioLogueado.getId())) {
-            throw new IllegalArgumentException("No puedes valorar tu propio producto.");
+            throw new BadRequestException("No puedes valorar tu propio producto.");
         }
 
         // Crear la valoración
