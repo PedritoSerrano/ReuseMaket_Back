@@ -1,4 +1,3 @@
-
 FROM maven:3-eclipse-temurin-21 AS build
 WORKDIR /app
 
@@ -24,6 +23,8 @@ COPY docker/entrypoint.sh /app/entrypoint.sh
 
 RUN sed -i 's/\r$//' /app/entrypoint.sh
 RUN chmod +x /app/entrypoint.sh
+
+RUN chown -R spring:spring /app
 
 USER spring:spring
 
