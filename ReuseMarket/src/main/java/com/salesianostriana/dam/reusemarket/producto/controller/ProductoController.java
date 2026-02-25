@@ -27,6 +27,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -346,6 +347,7 @@ public class ProductoController {
             Pageable pageable) {
         return ResponseEntity.ok(productoService.findAllExceptoMisProductos(usuarioAutenticado,pageable).map(ProductoResponseDto::of));
     }
+  
 
     @GetMapping("/mis-anuncios")
     @Operation(summary = "Obtiene los anuncios del usuario autenticado",
