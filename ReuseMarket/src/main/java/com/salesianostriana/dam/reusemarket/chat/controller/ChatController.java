@@ -4,6 +4,7 @@ import com.salesianostriana.dam.reusemarket.chat.dto.ChatResponseDto;
 import com.salesianostriana.dam.reusemarket.chat.service.ChatService;
 import com.salesianostriana.dam.reusemarket.usuario.model.Usuario;
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -27,7 +28,7 @@ public class ChatController {
     @PostMapping("/producto/{idProducto}")
     public ResponseEntity<ChatResponseDto> iniciarChat(
             @PathVariable Long idProducto,
-            @AuthenticationPrincipal Usuario usuarioAutenticado) {
+            @AuthenticationPrincipal Usuario usuarioAutenticado) throws BadRequestException {
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(chatService.crearOObtenerChat(idProducto, usuarioAutenticado));
