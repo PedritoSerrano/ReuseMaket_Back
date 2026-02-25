@@ -2,6 +2,7 @@ package com.salesianostriana.dam.reusemarket.usuario.controller;
 
 import com.salesianostriana.dam.reusemarket.producto.dto.ProductoSummaryDto;
 import com.salesianostriana.dam.reusemarket.usuario.dto.UsuarioResponse;
+import com.salesianostriana.dam.reusemarket.usuario.dto.UsuarioSummaryDTO;
 import com.salesianostriana.dam.reusemarket.usuario.model.Usuario;
 import com.salesianostriana.dam.reusemarket.usuario.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -12,6 +13,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,6 +22,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
+@Slf4j
 @RestController
 @RequestMapping("/api/v1/usuarios")
 @RequiredArgsConstructor
@@ -92,6 +97,16 @@ public class UsuarioController {
             @PageableDefault Pageable pageable,
             @Parameter(hidden = true) @AuthenticationPrincipal Usuario usuario) {
         return usuarioService.obtenerFavoritos(pageable, usuario).map(ProductoSummaryDto::of);
+    }
+
+    @GetMapping
+    public ResponseEntity<UsuarioSummaryDTO> obtenerMiPerfilUsuario(@AuthenticationPrincipal Usuario usuario) {
+        return ResponseEntity.ok(UsuarioSummaryDTO.of(usuarioService.obtenerUsuario(usuario.getId())));
+    }
+
+    @GetMapping("/cuenta")
+    public ResponseEntity<UsuarioSummaryDTO> obtenerMiPerfilUsuario(UUID id) {
+        return ResponseEntity.ok(UsuarioSummaryDTO.of(usuarioService.obtenerUsuario(id)));
     }
 
 }

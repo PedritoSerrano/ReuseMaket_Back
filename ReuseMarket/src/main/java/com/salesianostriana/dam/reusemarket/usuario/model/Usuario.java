@@ -43,7 +43,8 @@ public class Usuario implements UserDetails {
     @Lob
     private String descripcion;
 
-    private double reputacionMedia;
+    @Builder.Default
+    private double reputacionMedia = 0;
 
     @Builder.Default
     @Column(nullable = false)
@@ -71,6 +72,25 @@ public class Usuario implements UserDetails {
                 .map(role -> "ROLE_" + role)
                 .map(SimpleGrantedAuthority::new)
                 .collect(Collectors.toSet());
+    }
+    @Override
+    public boolean isEnabled() {
+        return this.activo;
+    }
+
+    @Override
+    public boolean isAccountNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return true;
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true;
     }
 
 }
