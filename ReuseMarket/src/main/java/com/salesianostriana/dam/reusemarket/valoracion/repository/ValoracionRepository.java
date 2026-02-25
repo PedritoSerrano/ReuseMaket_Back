@@ -1,5 +1,6 @@
 package com.salesianostriana.dam.reusemarket.valoracion.repository;
 
+import com.salesianostriana.dam.reusemarket.usuario.model.Usuario;
 import com.salesianostriana.dam.reusemarket.valoracion.model.Valoracion;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -19,5 +20,5 @@ public interface ValoracionRepository extends JpaRepository<Valoracion, Long> {
     @Query("SELECT AVG(v.puntuacion) FROM Valoracion v WHERE v.evaluado.id = :vendedorId")
     Double findValoracionMediaByVendedorId(@Param("vendedorId") UUID vendedorId);
 
-    List<Valoracion> findByEvaluadoIdOrderByFechaValoracionDesc(UUID evaluadoId);
+    List<Valoracion> findByEvaluadoOrderByFechaValoracionDesc(Usuario usuario);
 }

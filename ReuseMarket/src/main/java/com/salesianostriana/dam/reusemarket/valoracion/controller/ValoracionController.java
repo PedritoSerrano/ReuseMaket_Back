@@ -31,9 +31,9 @@ public class ValoracionController {
         return ResponseEntity.status(HttpStatus.CREATED).body(valoracion);
     }
 
-    @GetMapping("/usuario/{userId}")
-    public ResponseEntity<List<ValoracionResponseDto>> obtenerPorUsuario(@PathVariable UUID userId) {
-        return ResponseEntity.ok(valoracionService.obtenerValoracionesPorUsuario(userId));
+    @GetMapping("/usuario")
+    public ResponseEntity<List<ValoracionResponseDto>> obtenerPorUsuario(@AuthenticationPrincipal Usuario usuario) {
+        return ResponseEntity.ok(valoracionService.obtenerValoracionesPorUsuario(usuario));
     }
 
 }

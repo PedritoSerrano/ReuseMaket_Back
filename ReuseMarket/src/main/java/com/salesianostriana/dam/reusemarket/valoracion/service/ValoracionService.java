@@ -68,8 +68,8 @@ public class ValoracionService {
     }
 
     @Transactional(readOnly = true)
-    public List<ValoracionResponseDto> obtenerValoracionesPorUsuario(UUID usuarioId) {
-        return valoracionRepository.findByEvaluadoIdOrderByFechaValoracionDesc(usuarioId)
+    public List<ValoracionResponseDto> obtenerValoracionesPorUsuario(Usuario usuario) {
+        return valoracionRepository.findByEvaluadoOrderByFechaValoracionDesc(usuario)
                 .stream()
                 .map(ValoracionResponseDto::of)
                 .toList();
