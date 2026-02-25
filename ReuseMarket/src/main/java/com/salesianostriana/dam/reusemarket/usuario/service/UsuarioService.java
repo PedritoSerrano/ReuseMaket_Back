@@ -11,6 +11,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.UUID;
+
 @Service
 @RequiredArgsConstructor
 public class UsuarioService {
@@ -41,6 +43,11 @@ public class UsuarioService {
             throw new EntityNotFoundException("No tienes favoritos");
         }
         return favoritos;
+    }
+
+    public Usuario obtenerUsuario(UUID id) {
+        return usuarioRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("El usuario con el id: %s, no existe".formatted(id.toString())));
     }
 
 }

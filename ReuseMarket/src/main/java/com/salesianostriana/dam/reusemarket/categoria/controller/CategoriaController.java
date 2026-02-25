@@ -56,10 +56,15 @@ public class CategoriaController {
             ),
             @ApiResponse(responseCode = "404", description = "No hay categorías registradas")
     })
-    public ResponseEntity<List<CategoriaResponseDto>> listarCategorias(){
-        return ResponseEntity.ok(categoriaService.listarCategoria());
-    }
+    public ResponseEntity<List<CategoriaResponseDto>> listarCategorias() {
 
+        List<CategoriaResponseDto> respuesta = categoriaService.listarCategoria()
+                .stream()
+                .map(CategoriaResponseDto::of)
+                .toList();
+
+        return ResponseEntity.ok(respuesta);
+    }
     @PostMapping("/crear")
     @Operation(summary = "Crea una nueva categoría")
     @ApiResponses({
