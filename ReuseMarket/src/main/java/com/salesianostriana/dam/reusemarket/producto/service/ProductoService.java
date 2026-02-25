@@ -12,6 +12,7 @@ import com.salesianostriana.dam.reusemarket.producto.model.Producto;
 import com.salesianostriana.dam.reusemarket.producto.model.enums.EstadoAnuncio;
 import com.salesianostriana.dam.reusemarket.producto.repository.ProductoRepository;
 import com.salesianostriana.dam.reusemarket.usuario.model.Usuario;
+import com.salesianostriana.dam.reusemarket.usuario.model.UsuarioRole;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
@@ -25,10 +26,9 @@ import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
+
 import java.util.stream.Collectors;
 
-import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -103,36 +103,35 @@ public class ProductoService {
         Producto producto = productoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado el producto con id: " + id));
 
-        if (!producto.getUsuario().getId().equals(usuario.getId())) {
-            throw new RuntimeException("No eres el dueño de este producto y no puedes borrarlo");
-        }
+        boolean isAdmin = usuario.getRoles().contains(UsuarioRole.ADMIN);
 
+        if (!isAdmin && !producto.getUsuario().getId().equals(usuario.getId())) {
+            throw new RuntimeException("No tienes permiso para borrar este producto");
+        }
         productoRepository.delete(producto);
     }
 
     // CAMBIAR ESTADO DEL PRODUCTO
     public Producto cambiarEstado (Long productoId, EstadoAnuncio estadoAnuncio, Usuario usuario) {
         Producto p = productoRepository.findById(productoId).orElseThrow(
-                () -> new EntityNotFoundException("No se ha encontrado el producto con id %d".formatted(productoId))
+                () -> new EntityNotFoundException("Producto no encontrado")
         );
-        if (!p.getUsuario().getId().equals(usuario.getId()))
-            throw new RuntimeException("No eres el dueño del producto");
-        p.setEstadoAnuncio(estadoAnuncio);
 
+        boolean isAdmin = usuario.getRoles().contains(UsuarioRole.ADMIN);
+
+        if (!isAdmin && !p.getUsuario().getId().equals(usuario.getId())) {
+            throw new RuntimeException("No tienes permiso para cambiar el estado");
+        }
+        p.setEstadoAnuncio(estadoAnuncio);
         return productoRepository.save(p);
     }
 
-
     // LISTAR TODOS PRODUCTOS
+
     @Transactional(readOnly = true)
     public Page<Producto> findAllExceptoMisProductos(Usuario usuarioAutenticado, Pageable pageable){
 
-        Page<Producto> lista = productoRepository.findByUsuarioIdNot(usuarioAutenticado.getId(), pageable);
-
-        if (lista.isEmpty()){
-            throw new EntityNotFoundException("No se han encontrado productos para listar");
-        }
-        return lista;
+        return productoRepository.findByUsuarioIdNot(usuarioAutenticado.getId(), pageable);
     }
 
     @Transactional(readOnly = true)
@@ -163,7 +162,6 @@ public class ProductoService {
     // COMPRAR PRODUCTO
     @Transactional
     public ProductoResponseDto comprarProducto(Long productoId, Usuario comprador) {
-        // 1. Usamos tu método original para que traiga las fotos y categorías de la base de datos
         Producto p = productoRepository.findByIdWithDetails(productoId).orElseThrow(
                 () -> new EntityNotFoundException("No se ha encontrado el producto con id %d".formatted(productoId))
         );
@@ -176,12 +174,8 @@ public class ProductoService {
             throw new RuntimeException("Este producto ya no está disponible para su compra");
         }
 
-        // 2. Cambiamos el estado y guardamos
         p.setEstadoAnuncio(EstadoAnuncio.VENDIDO);
         p = productoRepository.save(p);
-
-        // 3. EL TRUCO DE MAGIA: Forzamos a Hibernate a leer los datos "perezosos"
-        // ANTES de que se cierre la transacción para que luego no dé error al crear el JSON
         if (p.getCategoria() != null) {
             p.getCategoria().getNombre();
         }
