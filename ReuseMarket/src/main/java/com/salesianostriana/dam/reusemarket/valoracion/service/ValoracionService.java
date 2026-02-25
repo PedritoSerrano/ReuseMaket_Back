@@ -14,6 +14,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.UUID;
+
 @Service
 @RequiredArgsConstructor
 public class ValoracionService {
@@ -62,6 +65,14 @@ public class ValoracionService {
         usuarioRepository.save(vendedor);
 
         return ValoracionResponseDto.of(valoracion);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ValoracionResponseDto> obtenerValoracionesPorUsuario(UUID usuarioId) {
+        return valoracionRepository.findByEvaluadoIdOrderByFechaValoracionDesc(usuarioId)
+                .stream()
+                .map(ValoracionResponseDto::of)
+                .toList();
     }
 
 }

@@ -30,6 +30,7 @@ import java.util.Set;
 
 import java.util.stream.Collectors;
 
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -170,7 +171,8 @@ public class ProductoService {
     // COMPRAR PRODUCTO
     @Transactional
     public ProductoResponseDto comprarProducto(Long productoId, Usuario comprador) {
-        Producto p = productoRepository.findByIdWithDetails(productoId).orElseThrow(
+
+      Producto p = productoRepository.findByIdWithDetails(productoId).orElseThrow(
                 () -> new EntityNotFoundException("No se ha encontrado el producto con id %d".formatted(productoId))
         );
 
@@ -182,6 +184,7 @@ public class ProductoService {
             throw new RuntimeException("Este producto ya no está disponible para su compra");
         }
 
+        
         p.setEstadoAnuncio(EstadoAnuncio.VENDIDO);
         p = productoRepository.save(p);
         if (p.getCategoria() != null) {
@@ -194,12 +197,10 @@ public class ProductoService {
         return ProductoResponseDto.of(p);
     }
 
-<<<<<<< HEAD
-=======
     public Producto obtenerProducto(Long id) {
         return productoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("El producto con el id: %d, no existe".formatted(id)));
     }
 
->>>>>>> d8043c098c0b054b8f78c2e5582f40fbf9c0632b
+
 }

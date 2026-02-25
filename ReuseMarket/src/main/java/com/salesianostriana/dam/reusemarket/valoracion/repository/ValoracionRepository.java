@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.UUID;
 
 @Repository
@@ -17,4 +18,6 @@ public interface ValoracionRepository extends JpaRepository<Valoracion, Long> {
     // Calcular la valoracion media de un vendedor
     @Query("SELECT AVG(v.puntuacion) FROM Valoracion v WHERE v.evaluado.id = :vendedorId")
     Double findValoracionMediaByVendedorId(@Param("vendedorId") UUID vendedorId);
+
+    List<Valoracion> findByEvaluadoIdOrderByFechaValoracionDesc(UUID evaluadoId);
 }
