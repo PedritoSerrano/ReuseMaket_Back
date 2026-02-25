@@ -8,6 +8,7 @@ import com.salesianostriana.dam.reusemarket.categoria.repository.CategoriaReposi
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -50,13 +51,9 @@ public class CategoriaService {
         return categoriaRepository.save(buscarCategoria);
     }
 
-    public List<CategoriaResponseDto> listarCategoria(){
-        List<Categoria> categorias = categoriaRepository.findAll();
-        if (categorias.isEmpty()){
-            throw new EntityNotFoundException("No se ha encontrado ninguna categorías");
-        }
-        return categorias.stream()
-                .map(CategoriaResponseDto::of)
-                .toList();
+    @Transactional (readOnly = true)
+    public List<Categoria> listarCategoria() {
+
+        return categoriaRepository.findAll();
     }
 }

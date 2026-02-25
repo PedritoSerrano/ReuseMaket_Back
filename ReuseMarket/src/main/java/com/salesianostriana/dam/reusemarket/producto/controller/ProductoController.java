@@ -25,6 +25,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -32,6 +33,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 @Tag(name = "Producto", description = "Controller de los productos del marketplace")
 @RestController
@@ -42,17 +46,18 @@ public class ProductoController {
     private final ProductoService productoService;
 
     // Crear producto
-    @PostMapping
+    @PostMapping (consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Crear un nuevo producto", description = "Crea un producto asociado al usuario autenticado.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Producto creado exitosamente"),
             @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos o categoría no encontrada")
     })
     public ResponseEntity<ProductoDetailDto> crearProducto(
-            @Valid @RequestBody CreateProductoDto cmd,
+            @Valid @RequestPart ("nuevoProducto") CreateProductoDto cmd,
+            @RequestPart(value = "files", required = false) List<MultipartFile>files,
             @AuthenticationPrincipal Usuario usuarioLogueado) throws BadRequestException {
 
-        Producto nuevoProducto = productoService.crearProducto(cmd, usuarioLogueado);
+        Producto nuevoProducto = productoService.crearProducto(cmd, files,usuarioLogueado);
         return ResponseEntity.status(HttpStatus.CREATED).body(ProductoDetailDto.of(nuevoProducto));
     }
 
@@ -166,6 +171,16 @@ public class ProductoController {
         return ResponseEntity.ok(
                 ProductoResponseDto.of(productoService.cambiarEstado(productoId,estadoAnuncio,usuarioLogueado))
         );
+    }
+
+    // Comprar producto (cambiar estado a VENDIDO para poder valorarlo)
+    @Operation(summary = "Comprar un producto", description = "Simula la compra de un producto cambiándolo a VENDIDO. El comprador no puede ser el dueño del producto.")
+    @PostMapping("/{id}/comprar")
+    public ResponseEntity<ProductoResponseDto> comprarProducto(
+            @PathVariable("id") Long productoId,
+            @AuthenticationPrincipal Usuario usuarioLogueado) {
+
+        return ResponseEntity.ok(productoService.comprarProducto(productoId, usuarioLogueado));
     }
 
     // Filtrar productos
@@ -327,8 +342,9 @@ public class ProductoController {
             )
     })
     public ResponseEntity<Page<ProductoResponseDto>> listarProductos(
-            @PageableDefault (size = 10,page = 0,direction = Sort.Direction.ASC, sort = "fechaPublicacion") Pageable pageable){
-        return ResponseEntity.ok(productoService.findAll(pageable).map(ProductoResponseDto::of));
+            @AuthenticationPrincipal Usuario usuarioAutenticado,
+            Pageable pageable) {
+        return ResponseEntity.ok(productoService.findAllExceptoMisProductos(usuarioAutenticado,pageable).map(ProductoResponseDto::of));
     }
 
     @GetMapping("/mis-anuncios")
