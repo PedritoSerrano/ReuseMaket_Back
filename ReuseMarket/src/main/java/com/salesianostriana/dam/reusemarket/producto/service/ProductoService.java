@@ -56,6 +56,7 @@ public class ProductoService {
             producto.setFotos(nombreFotos);
         }
 
+
         try {
             Categoria categoria = categoriaService.buscarCategoria(cmd.categoriaId());
             producto.setCategoria(categoria);
