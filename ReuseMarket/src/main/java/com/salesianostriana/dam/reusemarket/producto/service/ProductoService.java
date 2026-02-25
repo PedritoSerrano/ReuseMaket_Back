@@ -71,12 +71,13 @@ public class ProductoService {
     }
 
     // EDITAR PRODUCTO
-    public Producto editarProducto(Long id, CreateProductoDto cmd, Usuario usuario) throws BadRequestException {
+    @Transactional
+    public Producto editarProducto(Long id, CreateProductoDto cmd, List<MultipartFile> files, Usuario usuario) throws BadRequestException {
         Producto producto = productoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado el producto con id: " + id));
 
         if (!producto.getUsuario().getId().equals(usuario.getId())) {
-            throw new RuntimeException("No eres el dueño de este producto y no puedes editarlo");
+            throw new BadRequestException("No eres el dueño de este producto y no puedes editarlo");
         }
 
         producto.setTitulo(cmd.titulo());
@@ -84,8 +85,14 @@ public class ProductoService {
         producto.setPrecio(cmd.precio());
         producto.setCondicion(cmd.condicion());
 
-        if (cmd.fotos() != null && !cmd.fotos().isEmpty()) {
-            producto.setFotos(cmd.fotos());
+        if (files != null && !files.isEmpty()){
+            Set<String>nombreFotos= files.stream()
+                    .map(file -> {
+                        FileMetaData meta = storageService.store(file);
+                        return meta.getId();
+                    })
+                    .collect(Collectors.toSet());
+            producto.setFotos(nombreFotos);
         }
 
         try {
@@ -185,4 +192,10 @@ public class ProductoService {
 
         return ProductoResponseDto.of(p);
     }
+
+    public Producto obtenerProducto(Long id) {
+        return productoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("El producto con el id: %d, no existe".formatted(id)));
+    }
+
 }
