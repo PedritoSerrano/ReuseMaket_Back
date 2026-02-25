@@ -27,6 +27,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -62,7 +63,7 @@ public class ProductoController {
     }
 
     // Actualizar producto
-    @PutMapping("/{id}")
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Editar un producto", description = "Edita un producto existente. Solo el propietario puede hacerlo.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Producto actualizado exitosamente"),
@@ -71,14 +72,16 @@ public class ProductoController {
     })
     public ResponseEntity<ProductoDetailDto> editarProducto(
             @PathVariable Long id,
-            @Valid @RequestBody CreateProductoDto cmd,
+            @Valid @RequestPart ("nuevoProducto") CreateProductoDto cmd,
+            @RequestPart(value = "files", required = false) List<MultipartFile> files,
             @AuthenticationPrincipal Usuario usuarioLogueado) throws BadRequestException {
 
-        Producto productoActualizado = productoService.editarProducto(id, cmd, usuarioLogueado);
+        Producto productoActualizado = productoService.editarProducto(id, cmd, files, usuarioLogueado);
         return ResponseEntity.ok(ProductoDetailDto.of(productoActualizado));
     }
 
     // Eliminar producto
+    @PreAuthorize("#usuarioLogueado.id == authentication.principal.id or hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     @Operation(summary = "Eliminar un producto", description = "Elimina un producto existente. Solo el propietario puede borrarlo.")
     @ApiResponses({
@@ -346,6 +349,7 @@ public class ProductoController {
             Pageable pageable) {
         return ResponseEntity.ok(productoService.findAllExceptoMisProductos(usuarioAutenticado,pageable).map(ProductoResponseDto::of));
     }
+  
 
     @GetMapping("/mis-anuncios")
     @Operation(summary = "Obtiene los anuncios del usuario autenticado",
@@ -390,7 +394,30 @@ public class ProductoController {
         return ResponseEntity.ok(productoService.listarMisAnuncios(pageable, usuario));
     }
 
-
-
+    @Operation(
+            summary = "Obtener detalle de un producto",
+            description = "Devuelve la información completa de un producto a partir de su ID numérico."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Producto encontrado y devuelto correctamente",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ProductoResponseDto.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Producto no encontrado con el ID especificado",
+                    content = @Content
+            )
+    })
+    @GetMapping("/{id:[0-9]+}")
+    public ResponseEntity<ProductoResponseDto> obtenerProducto(
+            @Parameter(description = "ID numérico del producto a consultar", required = true, example = "1")
+            @PathVariable Long id) {
+        return ResponseEntity.ok(ProductoResponseDto.of(productoService.obtenerProducto(id)));
+    }
 
 }

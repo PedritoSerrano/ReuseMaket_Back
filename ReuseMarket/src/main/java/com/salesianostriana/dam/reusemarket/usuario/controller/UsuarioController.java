@@ -99,13 +99,58 @@ public class UsuarioController {
         return usuarioService.obtenerFavoritos(pageable, usuario).map(ProductoSummaryDto::of);
     }
 
+    @Operation(
+        summary = "Obtener mi perfil",
+        description = "Devuelve la información del perfil del usuario autenticado actualmente."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Perfil del usuario obtenido exitosamente",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = UsuarioSummaryDTO.class)
+            )
+        ),
+        @ApiResponse(
+            responseCode = "401",
+            description = "No autorizado - Usuario no autenticado",
+            content = @Content
+        )
+    })
     @GetMapping
-    public ResponseEntity<UsuarioSummaryDTO> obtenerMiPerfilUsuario(@AuthenticationPrincipal Usuario usuario) {
+    public ResponseEntity<UsuarioSummaryDTO> obtenerMiPerfilUsuario(@Parameter(hidden = true) @AuthenticationPrincipal Usuario usuario) {
         return ResponseEntity.ok(UsuarioSummaryDTO.of(usuarioService.obtenerUsuario(usuario.getId())));
     }
 
+    @Operation(
+        summary = "Obtener perfil de un usuario por ID",
+        description = "Devuelve la información del perfil de cualquier usuario a partir de su UUID."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Perfil del usuario obtenido exitosamente",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = UsuarioSummaryDTO.class)
+            )
+        ),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Usuario no encontrado con el ID proporcionado",
+            content = @Content
+        ),
+        @ApiResponse(
+            responseCode = "401",
+            description = "No autorizado - Usuario no autenticado",
+            content = @Content
+        )
+    })
     @GetMapping("/cuenta")
-    public ResponseEntity<UsuarioSummaryDTO> obtenerMiPerfilUsuario(UUID id) {
+    public ResponseEntity<UsuarioSummaryDTO> obtenerMiPerfilUsuario(
+            @Parameter(description = "UUID del usuario a consultar", required = true, example = "9008ecda-d124-4796-a04b-70c4cd596a3b")
+            UUID id) {
         return ResponseEntity.ok(UsuarioSummaryDTO.of(usuarioService.obtenerUsuario(id)));
     }
 

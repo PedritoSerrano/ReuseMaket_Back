@@ -57,7 +57,7 @@ public class ValoracionService {
 
         valoracionRepository.save(valoracion);
 
-        // Calcular la valoración media del vendedor
+        // Calcular la valoración media
         Usuario vendedor = producto.getUsuario();
         Double nuevaMedia = valoracionRepository.findValoracionMediaByVendedorId(vendedor.getId());
         nuevaMedia = Math.round(nuevaMedia * 100.0) / 100.0;

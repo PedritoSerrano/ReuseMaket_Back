@@ -2,6 +2,7 @@ package com.salesianostriana.dam.reusemarket.security.jwt;
 
 import com.salesianostriana.dam.reusemarket.usuario.repository.UsuarioRepository;
 import io.jsonwebtoken.JwtException;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -51,7 +52,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
                     SecurityContextHolder.getContext().setAuthentication(authenticationToken);
 
                 }, () -> {;
-                    throw new UsernameNotFoundException("User not found with userId: " + userId);
+                    throw new EntityNotFoundException("User not found with userId: " + userId);
                 });
 
             }
