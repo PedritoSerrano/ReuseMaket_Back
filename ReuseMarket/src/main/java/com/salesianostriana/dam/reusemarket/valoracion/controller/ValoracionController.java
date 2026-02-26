@@ -22,11 +22,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-<<<<<<< HEAD
-@Tag(name = "Valoraciones", description = "Controller de las valoraciones de usuarios")
-=======
+
 @Tag(name = "Valoracion", description = "Controller de las valoraciones de productos")
->>>>>>> a2eac1c4139df0bbfcc73263fc687d52c798026c
 @RestController
 @RequestMapping("/api/v1/valoraciones")
 @RequiredArgsConstructor
