@@ -19,6 +19,8 @@ import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.PredicateSpecification;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -29,6 +31,7 @@ import java.util.Set;
 
 import java.util.stream.Collectors;
 
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -72,12 +75,13 @@ public class ProductoService {
     }
 
     // EDITAR PRODUCTO
-    public Producto editarProducto(Long id, CreateProductoDto cmd, Usuario usuario) throws BadRequestException {
+    @Transactional
+    public Producto editarProducto(Long id, CreateProductoDto cmd, List<MultipartFile> files, Usuario usuario) throws BadRequestException {
         Producto producto = productoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado el producto con id: " + id));
 
         if (!producto.getUsuario().getId().equals(usuario.getId())) {
-            throw new RuntimeException("No eres el dueño de este producto y no puedes editarlo");
+            throw new BadRequestException("No eres el dueño de este producto y no puedes editarlo");
         }
 
         producto.setTitulo(cmd.titulo());
@@ -85,8 +89,14 @@ public class ProductoService {
         producto.setPrecio(cmd.precio());
         producto.setCondicion(cmd.condicion());
 
-        if (cmd.fotos() != null && !cmd.fotos().isEmpty()) {
-            producto.setFotos(cmd.fotos());
+        if (files != null && !files.isEmpty()){
+            Set<String>nombreFotos= files.stream()
+                    .map(file -> {
+                        FileMetaData meta = storageService.store(file);
+                        return meta.getId();
+                    })
+                    .collect(Collectors.toSet());
+            producto.setFotos(nombreFotos);
         }
 
         try {
@@ -100,20 +110,20 @@ public class ProductoService {
     }
 
     // ELIMINAR PRODUCTO
-    public void eliminarProducto(Long id, Usuario usuario) {
+    public void eliminarProducto(Long id, Usuario usuario) throws BadRequestException{
         Producto producto = productoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado el producto con id: " + id));
 
         boolean isAdmin = usuario.getRoles().contains(UsuarioRole.ADMIN);
 
         if (!isAdmin && !producto.getUsuario().getId().equals(usuario.getId())) {
-            throw new RuntimeException("No tienes permiso para borrar este producto");
+            throw new BadRequestException("No tienes permiso para borrar este producto");
         }
         productoRepository.delete(producto);
     }
 
     // CAMBIAR ESTADO DEL PRODUCTO
-    public Producto cambiarEstado (Long productoId, EstadoAnuncio estadoAnuncio, Usuario usuario) {
+    public Producto cambiarEstado (Long productoId, EstadoAnuncio estadoAnuncio, Usuario usuario) throws BadRequestException {
         Producto p = productoRepository.findById(productoId).orElseThrow(
                 () -> new EntityNotFoundException("Producto no encontrado")
         );
@@ -121,7 +131,7 @@ public class ProductoService {
         boolean isAdmin = usuario.getRoles().contains(UsuarioRole.ADMIN);
 
         if (!isAdmin && !p.getUsuario().getId().equals(usuario.getId())) {
-            throw new RuntimeException("No tienes permiso para cambiar el estado");
+            throw new BadRequestException("No tienes permiso para cambiar el estado");
         }
         p.setEstadoAnuncio(estadoAnuncio);
         return productoRepository.save(p);
@@ -136,13 +146,15 @@ public class ProductoService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Producto> filtrar(Pageable pageable, ProductoFiltroDto filtro) {
+    public Page<Producto> filtrar(Pageable pageable, ProductoFiltroDto filtro, Usuario usuario) {
+
         Page<Producto> paginaProductos = productoRepository.findBy(
                 PredicateSpecification.allOf(
                         ProductoFilter.filtarPorCategoria(filtro.idCategoria()),
                         ProductoFilter.filtarPorCondicion(filtro.condicion()),
                         ProductoFilter.filtarPorEstado(filtro.estadoAnuncio()),
-                        ProductoFilter.filtarPorPrecio(filtro.precioMin(), filtro.precioMax())
+                        ProductoFilter.filtarPorPrecio(filtro.precioMin(), filtro.precioMax()),
+                        ProductoFilter.filtrarPorUsuarioDistinto(usuario.getId())
                 ),
                 q -> q.page(pageable)
         );
@@ -151,6 +163,9 @@ public class ProductoService {
             if (p.getCategoria() != null) p.getCategoria().getNombre();
             if (p.getFotos() != null) p.getFotos().size();
         });
+
+
+
         return paginaProductos;
     }
 
@@ -162,19 +177,21 @@ public class ProductoService {
 
     // COMPRAR PRODUCTO
     @Transactional
-    public ProductoResponseDto comprarProducto(Long productoId, Usuario comprador) {
-        Producto p = productoRepository.findByIdWithDetails(productoId).orElseThrow(
+    public ProductoResponseDto comprarProducto(Long productoId, Usuario comprador) throws BadRequestException {
+
+      Producto p = productoRepository.findByIdWithDetails(productoId).orElseThrow(
                 () -> new EntityNotFoundException("No se ha encontrado el producto con id %d".formatted(productoId))
         );
 
         if (p.getUsuario().getId().equals(comprador.getId())) {
-            throw new RuntimeException("No puedes comprar tu propio producto");
+            throw new BadRequestException("No puedes comprar tu propio producto");
         }
 
         if (p.getEstadoAnuncio() != EstadoAnuncio.DISPONIBLE) {
-            throw new RuntimeException("Este producto ya no está disponible para su compra");
+            throw new BadRequestException("Este producto ya no está disponible para su compra");
         }
 
+        
         p.setEstadoAnuncio(EstadoAnuncio.VENDIDO);
         p = productoRepository.save(p);
         if (p.getCategoria() != null) {
@@ -186,4 +203,11 @@ public class ProductoService {
 
         return ProductoResponseDto.of(p);
     }
+
+    public Producto obtenerProducto(Long id) {
+        return productoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("El producto con el id: %d, no existe".formatted(id)));
+    }
+
+
 }

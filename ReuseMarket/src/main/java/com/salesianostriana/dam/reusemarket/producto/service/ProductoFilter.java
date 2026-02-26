@@ -5,6 +5,8 @@ import com.salesianostriana.dam.reusemarket.producto.model.enums.Condicion;
 import com.salesianostriana.dam.reusemarket.producto.model.enums.EstadoAnuncio;
 import org.springframework.data.jpa.domain.PredicateSpecification;
 
+import java.util.UUID;
+
 public interface ProductoFilter {
 
 
@@ -29,4 +31,10 @@ public interface ProductoFilter {
         return (from, criteriaBuilder) ->
                 criteriaBuilder.between(from.get("precio"),precioMinReal,precioMaxReal);
     }
+     static PredicateSpecification<Producto> filtrarPorUsuarioDistinto(UUID usuarioId) {
+        return (root, cb) ->
+                usuarioId == null ? cb.and()
+                        : cb.notEqual(root.get("usuario").get("id"), usuarioId);
+    }
+
 }

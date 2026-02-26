@@ -37,10 +37,10 @@ public class Usuario implements UserDetails {
     @Column(nullable = false)
     private String password;
 
-    @Lob
+    @Column(columnDefinition = "TEXT")
     private String fotoPerfil;
 
-    @Lob
+    @Column(columnDefinition = "TEXT")
     private String descripcion;
 
     @Builder.Default
@@ -54,7 +54,8 @@ public class Usuario implements UserDetails {
     private boolean activo = true;
 
     @ElementCollection(fetch = FetchType.EAGER)
-    private Set<UsuarioRole> roles;
+    @Builder.Default
+    private Set<UsuarioRole> roles = new HashSet<>();
 
     @ManyToMany
     @JoinTable(

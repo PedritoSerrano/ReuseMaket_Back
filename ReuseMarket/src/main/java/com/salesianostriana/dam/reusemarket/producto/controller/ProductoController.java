@@ -27,6 +27,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -46,23 +47,23 @@ public class ProductoController {
     private final ProductoService productoService;
 
     // Crear producto
-    @PostMapping (consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Crear un nuevo producto", description = "Crea un producto asociado al usuario autenticado.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Producto creado exitosamente"),
             @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos o categoría no encontrada")
     })
     public ResponseEntity<ProductoDetailDto> crearProducto(
-            @Valid @RequestPart ("nuevoProducto") CreateProductoDto cmd,
-            @RequestPart(value = "files", required = false) List<MultipartFile>files,
+            @Valid @RequestPart("nuevoProducto") CreateProductoDto cmd,
+            @RequestPart(value = "files", required = false) List<MultipartFile> files,
             @AuthenticationPrincipal Usuario usuarioLogueado) throws BadRequestException {
 
-        Producto nuevoProducto = productoService.crearProducto(cmd, files,usuarioLogueado);
+        Producto nuevoProducto = productoService.crearProducto(cmd, files, usuarioLogueado);
         return ResponseEntity.status(HttpStatus.CREATED).body(ProductoDetailDto.of(nuevoProducto));
     }
 
     // Actualizar producto
-    @PutMapping("/{id}")
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Editar un producto", description = "Edita un producto existente. Solo el propietario puede hacerlo.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Producto actualizado exitosamente"),
@@ -71,14 +72,16 @@ public class ProductoController {
     })
     public ResponseEntity<ProductoDetailDto> editarProducto(
             @PathVariable Long id,
-            @Valid @RequestBody CreateProductoDto cmd,
+            @Valid @RequestPart("nuevoProducto") CreateProductoDto cmd,
+            @RequestPart(value = "files", required = false) List<MultipartFile> files,
             @AuthenticationPrincipal Usuario usuarioLogueado) throws BadRequestException {
 
-        Producto productoActualizado = productoService.editarProducto(id, cmd, usuarioLogueado);
+        Producto productoActualizado = productoService.editarProducto(id, cmd, files, usuarioLogueado);
         return ResponseEntity.ok(ProductoDetailDto.of(productoActualizado));
     }
 
     // Eliminar producto
+    @PreAuthorize("#usuarioLogueado.id == authentication.principal.id or hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     @Operation(summary = "Eliminar un producto", description = "Elimina un producto existente. Solo el propietario puede borrarlo.")
     @ApiResponses({
@@ -88,7 +91,7 @@ public class ProductoController {
     })
     public ResponseEntity<?> eliminarProducto(
             @PathVariable Long id,
-            @AuthenticationPrincipal Usuario usuarioLogueado) {
+            @AuthenticationPrincipal Usuario usuarioLogueado) throws BadRequestException{
 
         productoService.eliminarProducto(id, usuarioLogueado);
         return ResponseEntity.noContent().build();
@@ -162,14 +165,14 @@ public class ProductoController {
                     )
             )
     })
-    @PatchMapping ("/{id}/estado")
-    public ResponseEntity<ProductoResponseDto>cambiarEstado (
+    @PatchMapping("/{id}/estado")
+    public ResponseEntity<ProductoResponseDto> cambiarEstado(
             @PathVariable("id") Long productoId,
             @RequestParam EstadoAnuncio estadoAnuncio,
             @AuthenticationPrincipal Usuario usuarioLogueado
-            ){
+    ) throws BadRequestException {
         return ResponseEntity.ok(
-                ProductoResponseDto.of(productoService.cambiarEstado(productoId,estadoAnuncio,usuarioLogueado))
+                ProductoResponseDto.of(productoService.cambiarEstado(productoId, estadoAnuncio, usuarioLogueado))
         );
     }
 
@@ -178,7 +181,7 @@ public class ProductoController {
     @PostMapping("/{id}/comprar")
     public ResponseEntity<ProductoResponseDto> comprarProducto(
             @PathVariable("id") Long productoId,
-            @AuthenticationPrincipal Usuario usuarioLogueado) {
+            @AuthenticationPrincipal Usuario usuarioLogueado) throws BadRequestException {
 
         return ResponseEntity.ok(productoService.comprarProducto(productoId, usuarioLogueado));
     }
@@ -256,22 +259,23 @@ public class ProductoController {
                     description = "No se han encontrado productos que cumplan con los criterios de filtrado"
             )
     })
-    public ResponseEntity<Page<ProductoResponseDto>> filtarProducto(
+    public ResponseEntity<Page<ProductoResponseDto>> filtrarProducto(
             @PageableDefault(size = 10, page = 0, direction = Sort.Direction.ASC, sort = "precio") Pageable pageable,
             @RequestParam(required = false) Long idCategoria,
             @RequestParam(required = false) Condicion condicion,
             @RequestParam(required = false) EstadoAnuncio estadoAnuncio,
             @RequestParam(required = false) Double precioMin,
-            @RequestParam(required = false) Double precioMax){
+            @RequestParam(required = false) Double precioMax,
+            @AuthenticationPrincipal Usuario usuario) {
         ProductoFiltroDto filtro = new ProductoFiltroDto(condicion, estadoAnuncio, precioMin, precioMax, idCategoria);
-        Page<ProductoResponseDto> resultado = productoService.filtrar(pageable, filtro).map(ProductoResponseDto::of);
+        Page<ProductoResponseDto> resultado = productoService.filtrar(pageable, filtro,usuario).map(ProductoResponseDto::of);
         return ResponseEntity.ok(resultado);
     }
 
     // Listar todos los productos
     @GetMapping
     @Operation(summary = "Devuelve todos los productos disponibles",
-               description = "Lista todos los productos del marketplace con paginación. No aplica ningún filtro.")
+            description = "Lista todos los productos del marketplace con paginación. No aplica ningún filtro.")
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
@@ -344,8 +348,9 @@ public class ProductoController {
     public ResponseEntity<Page<ProductoResponseDto>> listarProductos(
             @AuthenticationPrincipal Usuario usuarioAutenticado,
             Pageable pageable) {
-        return ResponseEntity.ok(productoService.findAllExceptoMisProductos(usuarioAutenticado,pageable).map(ProductoResponseDto::of));
+        return ResponseEntity.ok(productoService.findAllExceptoMisProductos(usuarioAutenticado, pageable).map(ProductoResponseDto::of));
     }
+
 
     @GetMapping("/mis-anuncios")
     @Operation(summary = "Obtiene los anuncios del usuario autenticado",
@@ -385,12 +390,35 @@ public class ProductoController {
             )
     })
     public ResponseEntity<Page<ProductoDetailDto>> obtenerMisProductos(
-            @PageableDefault(size = 10,page = 0,direction = Sort.Direction.ASC, sort = "fechaPublicacion") Pageable pageable,
-            @AuthenticationPrincipal Usuario usuario){
+            @PageableDefault(size = 10, page = 0, direction = Sort.Direction.ASC, sort = "fechaPublicacion") Pageable pageable,
+            @AuthenticationPrincipal Usuario usuario) {
         return ResponseEntity.ok(productoService.listarMisAnuncios(pageable, usuario));
     }
 
-
-
+    @Operation(
+            summary = "Obtener detalle de un producto",
+            description = "Devuelve la información completa de un producto a partir de su ID numérico."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Producto encontrado y devuelto correctamente",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ProductoResponseDto.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Producto no encontrado con el ID especificado",
+                    content = @Content
+            )
+    })
+    @GetMapping("/{id:[0-9]+}")
+    public ResponseEntity<ProductoResponseDto> obtenerProducto(
+            @Parameter(description = "ID numérico del producto a consultar", required = true, example = "1")
+            @PathVariable Long id) {
+        return ResponseEntity.ok(ProductoResponseDto.of(productoService.obtenerProducto(id)));
+    }
 
 }

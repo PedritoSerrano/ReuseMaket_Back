@@ -6,13 +6,14 @@ import com.salesianostriana.dam.reusemarket.valoracion.dto.ValoracionResponseDto
 import com.salesianostriana.dam.reusemarket.valoracion.service.ValoracionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/valoraciones")
@@ -24,11 +25,16 @@ public class ValoracionController {
     @PostMapping
     public ResponseEntity<ValoracionResponseDto> crearValoracion(
             @Valid @RequestBody CreateValoracionDto dto,
-            @AuthenticationPrincipal Usuario usuarioLogueado) {
+            @AuthenticationPrincipal Usuario usuarioLogueado) throws BadRequestException {
 
         ValoracionResponseDto valoracion = valoracionService.crearValoracion(dto, usuarioLogueado);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(valoracion);
+    }
+
+    @GetMapping("/usuario")
+    public ResponseEntity<List<ValoracionResponseDto>> obtenerPorUsuario(@AuthenticationPrincipal Usuario usuario) {
+        return ResponseEntity.ok(valoracionService.obtenerValoracionesPorUsuario(usuario));
     }
 
 }
