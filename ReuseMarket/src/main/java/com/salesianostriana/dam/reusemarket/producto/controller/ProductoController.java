@@ -259,7 +259,7 @@ public class ProductoController {
                     description = "No se han encontrado productos que cumplan con los criterios de filtrado"
             )
     })
-    public ResponseEntity<Page<ProductoResponseDto>> filtarProducto(
+    public ResponseEntity<Page<ProductoResponseDto>> filtrarProducto(
             @PageableDefault(size = 10, page = 0, direction = Sort.Direction.ASC, sort = "precio") Pageable pageable,
             @RequestParam(required = false) Long idCategoria,
             @RequestParam(required = false) Condicion condicion,
