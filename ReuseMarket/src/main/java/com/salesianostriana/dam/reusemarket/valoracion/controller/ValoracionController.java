@@ -4,6 +4,14 @@ import com.salesianostriana.dam.reusemarket.usuario.model.Usuario;
 import com.salesianostriana.dam.reusemarket.valoracion.dto.CreateValoracionDto;
 import com.salesianostriana.dam.reusemarket.valoracion.dto.ValoracionResponseDto;
 import com.salesianostriana.dam.reusemarket.valoracion.service.ValoracionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
@@ -13,8 +21,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
+@Tag(name = "Valoraciones", description = "Controller de las valoraciones de usuarios")
 @RestController
 @RequestMapping("/api/v1/valoraciones")
 @RequiredArgsConstructor
@@ -33,6 +41,38 @@ public class ValoracionController {
     }
 
     @GetMapping("/usuario")
+    @Operation(summary = "Devuelve todas las valoraciones recibidas por el usuario autenticado")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Lista de valoraciones del usuario",
+                    content = @Content(
+                            mediaType = "application/json",
+                            array = @ArraySchema(schema = @Schema(implementation = ValoracionResponseDto.class)),
+                            examples = @ExampleObject(
+                                    value = """
+                                            [
+                                                {
+                                                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                                                    "puntuacion": 5,
+                                                    "comentario": "Vendedor excelente, muy rápido y honesto.",
+                                                    "autor": "Juan García",
+                                                    "valorado": "María López"
+                                                },
+                                                {
+                                                    "id": "7ab12c34-1234-4321-a1b2-3c4d5e6f7a8b",
+                                                    "puntuacion": 4,
+                                                    "comentario": "Buen trato, producto en buen estado.",
+                                                    "autor": "Carlos Ruiz",
+                                                    "valorado": "María López"
+                                                }
+                                            ]
+                                            """
+                            )
+                    )
+            ),
+            @ApiResponse(responseCode = "401", description = "No autenticado", content = @Content)
+    })
     public ResponseEntity<List<ValoracionResponseDto>> obtenerPorUsuario(@AuthenticationPrincipal Usuario usuario) {
         return ResponseEntity.ok(valoracionService.obtenerValoracionesPorUsuario(usuario));
     }
