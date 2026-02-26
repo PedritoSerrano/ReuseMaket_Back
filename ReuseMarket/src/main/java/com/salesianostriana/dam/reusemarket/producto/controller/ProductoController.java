@@ -91,7 +91,7 @@ public class ProductoController {
     })
     public ResponseEntity<?> eliminarProducto(
             @PathVariable Long id,
-            @AuthenticationPrincipal Usuario usuarioLogueado) {
+            @AuthenticationPrincipal Usuario usuarioLogueado) throws BadRequestException{
 
         productoService.eliminarProducto(id, usuarioLogueado);
         return ResponseEntity.noContent().build();
