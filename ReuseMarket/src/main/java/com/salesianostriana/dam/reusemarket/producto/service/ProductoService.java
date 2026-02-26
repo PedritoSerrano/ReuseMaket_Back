@@ -63,6 +63,7 @@ public class ProductoService {
             producto.setFotos(nombreFotos);
         }
 
+
         try {
             Categoria categoria = categoriaService.buscarCategoria(cmd.categoriaId());
             producto.setCategoria(categoria);
@@ -109,14 +110,14 @@ public class ProductoService {
     }
 
     // ELIMINAR PRODUCTO
-    public void eliminarProducto(Long id, Usuario usuario) {
+    public void eliminarProducto(Long id, Usuario usuario) throws BadRequestException{
         Producto producto = productoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("No se ha encontrado el producto con id: " + id));
 
         boolean isAdmin = usuario.getRoles().contains(UsuarioRole.ADMIN);
 
         if (!isAdmin && !producto.getUsuario().getId().equals(usuario.getId())) {
-            throw new RuntimeException("No tienes permiso para borrar este producto");
+            throw new BadRequestException("No tienes permiso para borrar este producto");
         }
         productoRepository.delete(producto);
     }
