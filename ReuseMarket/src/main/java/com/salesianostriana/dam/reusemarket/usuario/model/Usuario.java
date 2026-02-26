@@ -37,10 +37,10 @@ public class Usuario implements UserDetails {
     @Column(nullable = false)
     private String password;
 
-    @Lob
+    @Column(columnDefinition = "TEXT")
     private String fotoPerfil;
 
-    @Lob
+    @Column(columnDefinition = "TEXT")
     private String descripcion;
 
     @Builder.Default
