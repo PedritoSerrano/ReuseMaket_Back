@@ -20,6 +20,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.PredicateSpecification;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -144,13 +145,15 @@ public class ProductoService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Producto> filtrar(Pageable pageable, ProductoFiltroDto filtro) {
+    public Page<Producto> filtrar(Pageable pageable, ProductoFiltroDto filtro, Usuario usuario) {
+
         Page<Producto> paginaProductos = productoRepository.findBy(
                 PredicateSpecification.allOf(
                         ProductoFilter.filtarPorCategoria(filtro.idCategoria()),
                         ProductoFilter.filtarPorCondicion(filtro.condicion()),
                         ProductoFilter.filtarPorEstado(filtro.estadoAnuncio()),
-                        ProductoFilter.filtarPorPrecio(filtro.precioMin(), filtro.precioMax())
+                        ProductoFilter.filtarPorPrecio(filtro.precioMin(), filtro.precioMax()),
+                        ProductoFilter.filtrarPorUsuarioDistinto(usuario.getId())
                 ),
                 q -> q.page(pageable)
         );
@@ -159,6 +162,9 @@ public class ProductoService {
             if (p.getCategoria() != null) p.getCategoria().getNombre();
             if (p.getFotos() != null) p.getFotos().size();
         });
+
+
+
         return paginaProductos;
     }
 

@@ -259,15 +259,16 @@ public class ProductoController {
                     description = "No se han encontrado productos que cumplan con los criterios de filtrado"
             )
     })
-    public ResponseEntity<Page<ProductoResponseDto>> filtarProducto(
+    public ResponseEntity<Page<ProductoResponseDto>> filtrarProducto(
             @PageableDefault(size = 10, page = 0, direction = Sort.Direction.ASC, sort = "precio") Pageable pageable,
             @RequestParam(required = false) Long idCategoria,
             @RequestParam(required = false) Condicion condicion,
             @RequestParam(required = false) EstadoAnuncio estadoAnuncio,
             @RequestParam(required = false) Double precioMin,
-            @RequestParam(required = false) Double precioMax) {
+            @RequestParam(required = false) Double precioMax,
+            @AuthenticationPrincipal Usuario usuario) {
         ProductoFiltroDto filtro = new ProductoFiltroDto(condicion, estadoAnuncio, precioMin, precioMax, idCategoria);
-        Page<ProductoResponseDto> resultado = productoService.filtrar(pageable, filtro).map(ProductoResponseDto::of);
+        Page<ProductoResponseDto> resultado = productoService.filtrar(pageable, filtro,usuario).map(ProductoResponseDto::of);
         return ResponseEntity.ok(resultado);
     }
 
